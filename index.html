@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimo — Building estimate &amp; BOQ</title>
+<meta name="theme-color" content="#0C2437">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23F2B705'/%3E%3Cpath fill='%230C2437' d='M10 6h13v4h-9v4h7v4h-7v4h12v4H6v-4h4z'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E9EDF0;--card:#fff;--ink:#14212B;--mut:#5B6B79;--line:#D3DAE0;--navy:#12324A;--navy2:#0C2437;--sig:#F2B705;--sig2:#FFF6D6;--ok:#2E7D6B;--warn:#A14B00;--r:6px;
+--disp:"Archivo","Hind Siliguri",system-ui,sans-serif;--body:"Hind Siliguri","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.5 var(--body);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+[hidden]{display:none!important}
+/* top bar */
+header{background:var(--navy2);color:#fff;padding:10px 20px;position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+header h1{font-size:17px;font-weight:700;margin:0;flex:1 1 200px;display:flex;align-items:center;gap:10px;letter-spacing:.01em}
+header h1 svg{flex:none}
+.wm{font:800 21px/1 var(--disp);font-stretch:115%;letter-spacing:-.01em}
+header h1 small{font:400 12.5px var(--body);color:#a9c0d1;align-self:end;padding-bottom:1px}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 28px;color:var(--mut);font-size:13px;display:flex;gap:8px;align-items:center}
+button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:var(--r);cursor:pointer;font-weight:500;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--navy)}
+button.p{background:var(--navy);border-color:var(--navy);color:#fff}
+button.p:hover{background:var(--navy2)}
+button.cta{background:var(--sig);border-color:var(--sig);color:var(--navy2);font-weight:700;padding:11px 20px}
+button.cta:hover{background:#ffc91f;border-color:#ffc91f}
+button.ghost{background:transparent;border-color:rgba(255,255,255,.45);color:#fff;padding:11px 20px}
+button.ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+button.danger{background:#9B1C1C;border-color:#9B1C1C;color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+.seg button{border:0;border-radius:0;padding:8px 14px;white-space:nowrap}
+.seg button.on{background:var(--navy);color:#fff}
+header .seg{border-color:rgba(255,255,255,.25);background:transparent}
+header .seg button{background:transparent;color:#cfdbe5}
+header .seg button.on{background:var(--sig);color:var(--navy2);font-weight:700}
+header #bPrint{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+/* hero: the building drawing is the map of the app */
+.hero{position:relative;background:var(--navy);color:#fff;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:28px 28px}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3}
+.hero.media{background:var(--navy2) var(--photo,none) center/cover no-repeat}
+.hero.media::before{background:linear-gradient(90deg,rgba(12,36,55,.94) 0%,rgba(12,36,55,.82) 48%,rgba(12,36,55,.55) 100%);z-index:-2}
+.hero-in{max-width:1240px;margin:0 auto;padding:44px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
+.hero h2{font-size:clamp(30px,4.2vw,50px);line-height:1.08;font-weight:800;font-stretch:112%;margin:0 0 16px;max-width:15ch;letter-spacing:-.01em}
+:lang(bn) .hero h2{line-height:1.3;max-width:18ch;letter-spacing:0}
+.hero p{font-size:17px;color:#d5e0e9;max-width:52ch;margin:0 0 24px}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+.hero-art svg{width:100%;height:auto;display:block}
+.hero-art .s{fill:none;stroke:#dbe7f0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hero-art .thin{stroke-width:.9;stroke:#8fa9bd}
+.hero-art .y{stroke:var(--sig)}
+.hero-art text{fill:#fff;font:600 13px var(--disp)}
+.hero-art .cnt{fill:#a9c0d1;font-weight:400;font-size:11.5px}
+.hero-art .hot{cursor:pointer}
+.hero-art .hot:hover .s,.hero-art .hot:focus-visible .s{stroke:var(--sig)}
+.hero-art .hot:hover text.lbl,.hero-art .hot:focus-visible text.lbl{fill:var(--sig)}
+.hero-art .hit{fill:transparent;stroke:none}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.hero-art .s{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease-out forwards}
+.hero-art .g1 .s{animation-delay:.1s}.hero-art .g2 .s{animation-delay:.8s}.hero-art .g3 .s{animation-delay:1.6s}.hero-art .g4 .s{animation-delay:2.2s}
+.hero-art text{opacity:0;animation:fade .5s 2.4s forwards}
+@media(prefers-reduced-motion:reduce){.hero-art .s{animation:none;stroke-dashoffset:0}.hero-art text{animation:none;opacity:1}html{scroll-behavior:auto}}
+@media(max-width:820px){.hero-in{grid-template-columns:1fr;padding:30px 16px}.hero-art{order:-1;max-width:420px}}
+/* layout */
+main{max-width:1240px;margin:0 auto;padding:18px 20px 60px;display:grid;gap:18px}
+.stack{display:grid;gap:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(min-width:901px){.cols>.stack:last-child{position:sticky;top:70px;max-height:calc(100vh - 86px);overflow:auto;padding-right:2px}}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h2{font-size:17px;font-weight:700;margin:0 0 2px}
+.card h3{font-size:13.5px;font-weight:700;margin:18px 0 6px;color:var(--navy)}
+.sub{margin:0 0 12px;color:var(--mut);font-size:13.5px;max-width:78ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border-radius:4px;padding:6px 14px}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+/* title block: the project strip, laid out like the title block of a drawing sheet */
+.tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));background:var(--card);border:1.5px solid var(--navy);border-radius:var(--r);overflow:hidden}
+.tb>div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;gap:5px;align-content:start;margin:0 -1px -1px 0}
+.tb .lab{font-size:12px;color:var(--mut)}
+.tb input,.tb select{border:0;border-bottom:1.5px solid var(--line);padding:4px 0;font-weight:600;font-size:16px;background:transparent;width:100%;border-radius:0}
+.tb input:focus,.tb select:focus{outline:0;border-color:var(--navy)}
+.tb .tot{background:var(--sig2)}
+.big{font:800 26px/1.1 var(--disp);font-variant-numeric:tabular-nums}
+.tb .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;align-content:center}
+/* section list */
+.shead{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:end}
+.shead h2{font-size:22px;font-weight:800;margin:0}
+.search{flex:1 1 240px;max-width:420px;border:1.5px solid var(--line);border-radius:var(--r);padding:9px 12px;background:#fff}
+.search:focus{outline:0;border-color:var(--navy)}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start}
+.home .card{padding:0;overflow:hidden;scroll-margin-top:72px}
+.ct{margin:0!important;padding:13px 16px;background:var(--g);color:#fff;font-size:15px!important;display:flex;justify-content:space-between;align-items:baseline}
+.ct small{font:400 12.5px var(--body);opacity:.9}
+.mlist{display:grid}
+.mt{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:46px;border-top:1px solid var(--line);border-left:4px solid transparent}
+.mt:first-child{border-top:0}
+.mt:hover{background:#f6f8fa}
+.mt button{flex:1;border:0;background:none;text-align:start;padding:8px 0;font-weight:500;border-radius:0}
+.mt small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.mt.has{border-left-color:var(--sig);background:var(--sig2)}
+.mt.has button{font-weight:700}
+.mt.has small{color:var(--ink)}
+.mt input{width:17px;height:17px;accent-color:var(--navy);visibility:hidden}
+.mt.has input{visibility:visible}
+.mt .go{color:var(--mut)}
+.badge{font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 8px}
+/* forms */
+.grp{border-left:3px solid var(--g,#94a3b8)}
+.num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:4px;background:var(--g,#94a3b8);color:#fff;font-size:12px;margin-inline-end:8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.f{display:grid;gap:4px;font-size:13px;color:#33424f;align-content:start}
+.in{display:flex;border:1.5px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+.in:focus-within{border-color:var(--navy)}
+.in input,.in select{border:0;outline:0;padding:8px 10px;width:100%;min-width:0;background:transparent;font-size:15px;font-variant-numeric:tabular-nums}
+.in span{padding:8px 10px;background:#f1f4f6;color:var(--mut);border-inline-start:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+.chk{display:flex;gap:8px;align-items:center;padding-top:22px}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}
+/* results */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tile{background:#fff;padding:11px 13px}
+.tile b{display:block;font:700 18px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+.tile b small{font:400 12px var(--body);color:var(--mut)}
+.tile span{font-size:12.5px;color:var(--mut)}
+.dia{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:right;white-space:nowrap}
+th{font-size:12.5px;color:var(--mut);font-weight:600;border-bottom:1.5px solid var(--navy)}
+td:first-child,th:first-child{text-align:left;white-space:normal}
+tfoot td{font-weight:700;border-top:1.5px solid var(--navy);border-bottom:0}
+.boq td:nth-child(2),.boq th:nth-child(2){text-align:left;white-space:normal}
+.doc td,.doc th{text-align:left;white-space:normal;vertical-align:top;font-size:13px}.doc td:first-child{white-space:nowrap}
+.warn{color:var(--warn);font-size:12.5px;font-weight:600}
+details summary{cursor:pointer;font-weight:600}
+.steps{margin:8px 0 0;padding-inline-start:18px;font-size:13.5px}
+.steps li{margin:6px 0}
+.steps code{background:#eef2f5;padding:1px 5px;border-radius:3px;font-size:12.5px}
+.empty{color:var(--mut);padding:8px 0}
+@media print{header h1 small{color:#444}footer{padding:12px 0 0}header .seg,header button,.acts,.noprint,.hero{display:none!important}header{position:static;background:#fff;color:#000;padding:0 0 8px}body{background:#fff}main{padding:0}.card{break-inside:auto;border:0;padding:8px 0}tr,h3,.tile{break-inside:avoid}h3{break-after:avoid}.scroll{overflow:visible}.cols{grid-template-columns:1fr}.cols>.stack:last-child{position:static;max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#F2B705"/><path fill="#0C2437" d="M10 6h13v4h-9v4h7v4h-7v4h12v4H6v-4h4z"/></svg><span class="wm">Estimo</span><small data-i18n="tag"></small></h1>
+  <div class="seg" id="nav"></div>
+  <div class="seg" id="langs"></div>
+  <button id="bPrint" class="p" data-i18n="print"></button>
+</header>
+<section class="hero" id="hero"><video id="heroVid" muted loop playsinline autoplay></video>
+ <div class="hero-in">
+  <div><h2 data-i18n="hero_t"></h2><p data-i18n="hero_s"></p>
+   <div class="hero-cta"><button class="cta" data-scroll="sections" data-i18n="hero_b1"></button><button class="ghost" data-view="final" data-i18n="hero_b2"></button></div></div>
+  <div class="hero-art"><svg viewBox="0 0 560 400" role="img" aria-labelledby="heroAlt"><title id="heroAlt" data-i18n="hero_alt"></title>
+   <line class="s thin g1" x1="96" y1="290" x2="548" y2="290" stroke-dasharray="5 5" style="animation:none;stroke-dashoffset:0"/>
+   <g class="hot g1" data-scroll="cat-sub" tabindex="0" role="link"><rect class="hit" x="0" y="292" width="560" height="100"/>
+    <rect class="s" x="182" y="338" width="56" height="14"/><rect class="s" x="292" y="338" width="56" height="14"/><rect class="s" x="402" y="338" width="56" height="14"/>
+    <rect class="s" x="204" y="296" width="12" height="42"/><rect class="s" x="314" y="296" width="12" height="42"/><rect class="s" x="424" y="296" width="12" height="42"/>
+    <rect class="s" x="196" y="284" width="248" height="10"/>
+    <path class="s thin" d="M196 352v34M224 352v34M306 352v34M334 352v34M416 352v34M444 352v34"/>
+    <path class="s thin y" d="M170 345H120"/><text class="lbl" x="4" y="342" data-i18n="cat_sub"></text><text class="cnt" x="4" y="358" data-cnt="sub"></text></g>
+   <g class="hot g2" data-scroll="cat-sup" tabindex="0" role="link"><rect class="hit" x="0" y="40" width="470" height="150"/>
+    <rect class="s" x="196" y="228" width="248" height="7"/><rect class="s" x="196" y="172" width="248" height="7"/><rect class="s" x="196" y="116" width="248" height="7"/><rect class="s" x="196" y="60" width="130" height="7"/>
+    <path class="s" d="M205 284v-49h10v49M315 284v-49h10v49M425 284v-49h10v49M205 228v-49h10v49M315 228v-49h10v49M425 228v-49h10v49M205 172v-49h10v49M315 172v-49h10v49M425 172v-49h10v49M205 116v-49h10v49M315 116v-49h10v49"/>
+    <path class="s thin" d="M427 116V84M431 116V78M435 116V86M317 60V40M321 60V34M325 60V42M207 60V42M211 60V36M215 60V44"/>
+    <path class="s thin y" d="M196 120H120"/><text class="lbl" x="4" y="117" data-i18n="cat_sup"></text><text class="cnt" x="4" y="133" data-cnt="sup"></text></g>
+   <g class="hot g3" data-scroll="cat-fin" tabindex="0" role="link"><rect class="hit" x="0" y="192" width="470" height="96"/>
+    <path class="s thin" d="M215 244h100M215 256h100M215 268h100M235 235v9M275 235v9M255 244v12M295 244v12M235 256v12M275 256v12M255 268v16M295 268v16"/>
+    <rect class="s" x="345" y="246" width="38" height="38"/><path class="s thin" d="M364 246v38"/>
+    <rect class="s" x="238" y="192" width="54" height="26"/><path class="s thin" d="M265 192v26M238 205h54"/><rect class="s" x="348" y="192" width="54" height="26"/><path class="s thin" d="M375 192v26M348 205h54"/>
+    <path class="s thin y" d="M196 262H120"/><text class="lbl" x="4" y="259" data-i18n="cat_fin"></text><text class="cnt" x="4" y="275" data-cnt="fin"></text></g>
+   <g class="g4"><path class="s" d="M494 290V22M506 290V22M360 22h170M500 22V8l-120 14M500 8l30 14"/><path class="s thin" d="M494 270l12-20-12-20 12-20-12-20 12-20-12-20 12-20-12-20 12-20-12-20 12-20-12-20 12-20"/>
+    <path class="s y" d="M392 22v30"/><rect class="s y" x="380" y="52" width="24" height="10"/><rect class="s" x="512" y="22" width="16" height="12"/></g>
+  </svg></div>
+ </div>
+</section>
+<main>
+ <div id="vHome" class="stack"></div>
+ <div id="vFinal" class="stack"></div>
+ <div id="vMod" class="stack">
+  <section class="card"><div class="chips"><button id="bBack"></button><h2 id="modT" style="flex:1;margin:0"></h2>
+    <label class="chk" style="padding:0"><input type="checkbox" id="cInc"> <span data-i18n="inc"></span></label></div></section>
+  <section class="card">
+    <h2 data-i18n="items"></h2><p class="sub" data-i18n="items_h"></p>
+    <div class="chips" id="chips"></div>
+    <div class="chips acts" style="margin-top:10px">
+      <button id="bDup" data-i18n="dup"></button><button id="bDel" data-i18n="del"></button><button id="bSample" data-i18n="sample"></button>
+    </div>
+  </section>
+  <div class="cols">
+    <div class="stack" id="form"></div>
+    <div class="stack">
+      <section class="card"><h2 id="resT"></h2><p class="sub" data-i18n="res_h"></p><div id="res"></div></section>
+      <section class="card"><h2 data-i18n="proj"></h2><p class="sub" data-i18n="proj_h"></p><div id="proj"></div></section>
+    </div>
+  </div>
+  <section class="card noprint">
+    <details><summary data-i18n="settings"></summary><p class="sub" data-i18n="settings_h"></p><div class="set" id="set"></div></details>
+  </section>
+ </div>
+</main>
+<footer><svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#F2B705"/><path fill="#0C2437" d="M10 6h13v4h-9v4h7v4h-7v4h12v4H6v-4h4z"/></svg><span data-i18n="foot"></span></footer>
+
+<script>
+/* ---------- TRANSLATIONS ----------
+   One table, one column per language (same order as LANGS). To add a language:
+   add its code + name to LANGS and one more string to each row. Missing strings fall back to English. */
+const LANGS = [['en', 'English'], ['bn', 'বাংলা']];
+const I18N = {
+app:['Estimo','Estimo'], tag:['Building estimate & BOQ','বিল্ডিং এস্টিমেট ও বিওকিউ'], foot:['Prepared with Estimo, building estimate & BOQ.','Estimo দিয়ে তৈরি, বিল্ডিং এস্টিমেট ও বিওকিউ।'], print:['Print / PDF','প্রিন্ট / পিডিএফ'],
+m_footing:['Footing','ফুটিং'], m_pile:['Cast-in-situ pile','কাস্ট-ইন-সিটু পাইল'],
+items:['Your items','আপনার আইটেম'], items_h:['Each chip is one type from the drawing schedule. Pick one to edit it.','প্রতিটি চিপ ড্রয়িং শিডিউলের একটি টাইপ। এডিট করতে একটি বেছে নিন।'],
+add:['+ Add','+ নতুন'], dup:['Duplicate','কপি করুন'], del:['Delete','মুছুন'], sample:['Load video sample','ভিডিওর স্যাম্পল লোড করুন'],
+res:['Result for','ফলাফল:'], res_h:['Updates as you type. Quantities are for all pieces of this type.','টাইপ করার সাথে সাথে আপডেট হয়। পরিমাণ এই টাইপের সবগুলোর জন্য।'],
+proj:['Project total','প্রজেক্টের মোট'], proj_h:['All types in this section added together.','এই অংশের সব টাইপ একসাথে যোগ করা।'],
+settings:['Settings & rates','সেটিংস ও রেট'], settings_h:['Mix ratios, factors and unit rates. Change them to match your project and market.','মিক্স রেশিও, ফ্যাক্টর ও রেট। আপনার প্রজেক্ট ও বাজার অনুযায়ী বদলে নিন।'],
+how:['How this was calculated','কীভাবে হিসাব করা হলো'], empty:['Fill in the size to see the result.','ফলাফল দেখতে মাপ দিন।'],
+rods:['Reinforcement','রড'], qty:['Quantities','পরিমাণ'], bydia:['Rod by diameter','ডায়া অনুযায়ী রড'], cost:['Cost at market rates','বাজার দরে খরচ'], pwd:['Cost at PWD rates','পিডব্লিউডি রেটে খরচ'],
+c_item:['Item','আইটেম'], c_dia:['Dia','ডায়া'], c_bars:['Bars','রড সংখ্যা'], c_len:['Length each','প্রতিটির দৈর্ঘ্য'], c_kg:['Weight','ওজন'], c_qty:['Quantity','পরিমাণ'], c_rate:['Rate','রেট'], c_amt:['Amount','টাকা'], total:['Total','মোট'],
+u_ft:['ft','ফুট'], u_in:['in','ইঞ্চি'], u_mm:['mm','মিমি'], u_nos:['nos','টি'], u_cft:['cft','সিএফটি'], u_sft:['sft','এসএফটি'], u_kg:['kg','কেজি'], u_bag:['bag','ব্যাগ'], u_ton:['ton','টন'], u_pct:['%','%'], u_x:['',''], u_tk:['Tk','টাকা'],
+/* footing form */
+g_fsize:['Footing size','ফুটিংয়ের মাপ'], g_fsize_h:['From the footing schedule.','ফুটিং শিডিউল থেকে।'],
+g_bot:['Bottom reinforcement','নিচের রড (বটম)'], g_bot_h:['Bottom mesh: bar size and spacing in each direction.','নিচের জালি: প্রতি দিকে রডের সাইজ ও দূরত্ব।'],
+g_top:['Top reinforcement','উপরের রড (টপ)'], g_top_h:['Leave empty if there is no top mesh.','টপ জালি না থাকলে খালি রাখুন।'],
+g_extra:['Side binder, cover & hook','সাইড বাইন্ডার, কভার ও হুক'], g_extra_h:['Binder rod runs around the hooks. Hook is the bent-up length at each bar end.','বাইন্ডার রড হুকের চারপাশে ঘোরে। হুক হলো রডের প্রতি মাথার বাঁকানো অংশ।'],
+g_under:['Below the footing','ফুটিংয়ের নিচে'], g_under_h:['Layers under the footing. Leave empty if not in the drawing.','ফুটিংয়ের নিচের স্তর। ড্রয়িংয়ে না থাকলে খালি রাখুন।'],
+g_slope:['Sloped top (optional)','ঢালু অংশ (ঐচ্ছিক)'], g_slope_h:['Only for sloped footings: height of the slope above the flat part, and the column size on top.','শুধু স্লোপ ফুটিংয়ের জন্য: সমতল অংশের উপরে ঢালের উচ্চতা ও উপরের কলামের মাপ।'],
+f_type:['Name','নাম'], f_nos:['How many','কয়টি'], f_L:['Length (L)','দৈর্ঘ্য (L)'], f_B:['Width (B)','প্রস্থ (B)'], f_D:['Excavation depth (D)','মাটি কাটার গভীরতা (D)'], f_T:['Footing thickness (T)','ফুটিংয়ের পুরুত্ব (T)'],
+f_ld:['Long direction – bar','লং ডিরেকশন – রড'], f_ls:['Long direction – spacing c/c','লং ডিরেকশন – দূরত্ব c/c'], f_sd:['Short direction – bar','শর্ট ডিরেকশন – রড'], f_ss:['Short direction – spacing c/c','শর্ট ডিরেকশন – দূরত্ব c/c'],
+f_sbd:['Side binder – bar','সাইড বাইন্ডার – রড'], f_sbn:['Side binder – how many','সাইড বাইন্ডার – কয়টি'], f_cov:['Clear cover','ক্লিয়ার কভার'], f_hook:['Hook length','হুকের দৈর্ঘ্য'],
+f_sand:['Sand filling thickness','বালি ভরাটের পুরুত্ব'], f_cc:['C.C thickness','সিসি ঢালাইয়ের পুরুত্ব'], f_soling:['Brick flat soling','ইটের ফ্ল্যাট সোলিং'],
+f_sh:['Slope height','ঢালের উচ্চতা'], f_cL:['Column – long side','কলাম – লম্বা দিক'], f_cB:['Column – short side','কলাম – ছোট দিক'],
+/* pile form */
+g_pile:['Pile','পাইল'], g_pile_h:['Basic size of the pile.','পাইলের মূল মাপ।'],
+g_A:['Section A (top part)','সেকশন A (উপরের অংশ)'], g_B:['Section B (middle part)','সেকশন B (মাঝের অংশ)'], g_C:['Section C (bottom part)','সেকশন C (নিচের অংশ)'],
+g_sec_h:['Main bars and length of this part of the cage. Leave empty if the pile has no such part.','খাঁচার এই অংশের মেইন রড ও দৈর্ঘ্য। না থাকলে খালি রাখুন।'],
+g_sp:['Spiral tie rod','স্পাইরাল টাই রড'], g_sp_h:['The ring bar wound around the cage.','খাঁচার চারপাশে প্যাঁচানো রিং রড।'],
+g_ex:['Extra spiral (tack welded)','এক্সট্রা স্পাইরাল (ট্যাক ওয়েল্ডেড)'], g_ex_h:['Extra ring bars, if the drawing shows them.','ড্রয়িংয়ে থাকলে অতিরিক্ত রিং রড।'],
+f_pdia:['Pile diameter','পাইলের ডায়া'], f_cut:['Cut-off level','কাট-অফ লেভেল'], f_bcc:['Bottom clear cover','নিচের ক্লিয়ার কভার'],
+f_h:['Height of this part','এই অংশের উচ্চতা'], f_len:['Length of this part','এই অংশের দৈর্ঘ্য'], f_Ld:['Large bar','বড় রড'], f_Ln:['Large bar – how many','বড় রড – কয়টি'], f_Llap:['Large bar – lap','বড় রড – ল্যাপ'],
+f_Sd:['Small bar','ছোট রড'], f_Sn:['Small bar – how many','ছোট রড – কয়টি'], f_Slap:['Small bar – lap','ছোট রড – ল্যাপ'], f_bar:['Bar','রড'], f_barn:['How many','কয়টি'],
+f_pitch:['Spacing (pitch) c/c','দূরত্ব (পিচ) c/c'], f_splap:['Lap','ল্যাপ'], f_exl:['Length each','প্রতিটির দৈর্ঘ্য'],
+/* results */
+r_bl:['Bottom – long direction','বটম – লং ডিরেকশন'], r_bs:['Bottom – short direction','বটম – শর্ট ডিরেকশন'], r_tl:['Top – long direction','টপ – লং ডিরেকশন'], r_ts:['Top – short direction','টপ – শর্ট ডিরেকশন'], r_sb:['Side binder','সাইড বাইন্ডার'],
+r_p0:['Section A – large','সেকশন A – বড়'], r_p1:['Section A – small','সেকশন A – ছোট'], r_p2:['Section B – large','সেকশন B – বড়'], r_p3:['Section B – small','সেকশন B – ছোট'], r_p4:['Section C','সেকশন C'], r_p5:['Spiral','স্পাইরাল'], r_p6:['Extra spiral','এক্সট্রা স্পাইরাল'],
+q_earth:['Earth cutting','মাটি কাটা'], q_fill:['Sand filling','বালি ভরাট'], q_soling:['Brick flat soling','ইটের ফ্ল্যাট সোলিং'], q_cc:['C.C casting','সিসি ঢালাই'], q_rcc:['RCC casting','আরসিসি ঢালাই'], q_form:['Formwork / shuttering','ফর্মওয়ার্ক / শাটারিং'],
+q_cement:['Cement','সিমেন্ট'], q_sandT:['Sand','বালি'], q_stone:['Stone chips','পাথর (স্টোন চিপস)'], q_bricks:['Bricks (for chips)','ইট (খোয়ার জন্য)'], q_steel:['Total rod','মোট রড'], q_bent:['Bentonite','বেন্টোনাইট'], q_len:['Pile length','পাইলের দৈর্ঘ্য'], q_pct:['Steel','স্টিল'],
+k_fillc:['Sand filling incl. compaction','বালি ভরাট (কম্প্যাকশনসহ)'], k_sandA:['Sand FM 2.2 (Sylhet)','বালি FM 2.2 (সিলেট)'], k_sandB:['Sand FM 1.2 (local)','বালি FM 1.2 (লোকাল)'], k_rod:['Rod','রড'], k_conc:['Cost of concrete','কংক্রিটের খরচ'], k_place:['Placing concrete','কংক্রিট ঢালাই'],
+/* steps */
+s_bar:['bar length','রডের দৈর্ঘ্য'], s_cnt:['number of bars','রডের সংখ্যা'], s_w:['Rod weight = bars × length × d²/532 × how many','রডের ওজন = রড সংখ্যা × দৈর্ঘ্য × d²/৫৩২ × কয়টি'], s_mat:['Materials = volume × dry factor × part ÷ ratio sum (cement ÷ bag volume)','মালামাল = আয়তন × ড্রাই ফ্যাক্টর × অংশ ÷ রেশিওর যোগফল (সিমেন্ট ÷ ব্যাগের আয়তন)'],
+s_turn:['spiral turns','স্পাইরালের প্যাঁচ'], s_one:['one turn','এক প্যাঁচ'], s_spl:['spiral length','স্পাইরালের দৈর্ঘ্য'], s_bind:['binder length','বাইন্ডারের দৈর্ঘ্য'],
+/* settings */
+t_rc:['RCC ratio – cement','আরসিসি রেশিও – সিমেন্ট'], t_rs:['RCC ratio – sand','আরসিসি রেশিও – বালি'], t_ra:['RCC ratio – stone/chips','আরসিসি রেশিও – পাথর/খোয়া'],
+t_cc1:['C.C ratio – cement','সিসি রেশিও – সিমেন্ট'], t_cc2:['C.C ratio – sand','সিসি রেশিও – বালি'], t_cc3:['C.C ratio – brick chips','সিসি রেশিও – খোয়া'],
+t_dry:['Dry volume factor','ড্রাই ভলিউম ফ্যাক্টর'], t_pdry:['Dry volume factor (pile)','ড্রাই ভলিউম ফ্যাক্টর (পাইল)'], t_bag:['Cement bag volume (cft)','সিমেন্ট ব্যাগের আয়তন (সিএফটি)'],
+t_agg:['RCC aggregate','আরসিসির খোয়া'], o_stone:['Stone chips','পাথর'], o_brick:['Brick chips','ইটের খোয়া'],
+t_comp:['Sand compaction factor','বালি কম্প্যাকশন ফ্যাক্টর'], t_bpc:['Bricks per cft of chips','প্রতি সিএফটি খোয়ায় ইট'], t_fm:['Share of FM 2.2 sand (%)','FM 2.2 বালির অংশ (%)'], t_waste:['Wastage added to cost (%)','খরচে ওয়েস্টেজ (%)'],
+t_bent:['Bentonite (kg per ft of pile)','বেন্টোনাইট (প্রতি ফুটে কেজি)'], t_stock:['Stock bar length (ft)','রডের স্টক দৈর্ঘ্য (ফুট)'],
+t_pEarth:['Rate: earth cutting / cft','রেট: মাটি কাটা / সিএফটি'], t_pFill:['Rate: sand filling / cft','রেট: বালি ভরাট / সিএফটি'], t_pSoling:['Rate: soling / sft','রেট: সোলিং / এসএফটি'], t_pForm:['Rate: formwork / sft','রেট: ফর্মওয়ার্ক / এসএফটি'],
+t_pCem:['Rate: cement / bag','রেট: সিমেন্ট / ব্যাগ'], t_pRod:['Rate: rod / kg','রেট: রড / কেজি'], t_pSandA:['Rate: sand FM 2.2 / cft','রেট: বালি FM 2.2 / সিএফটি'], t_pSandB:['Rate: local sand / cft','রেট: লোকাল বালি / সিএফটি'],
+t_pStone:['Rate: stone chips / cft','রেট: পাথর / সিএফটি'], t_pBrick:['Rate: brick / piece','রেট: ইট / প্রতিটি'], t_pBent:['Rate: bentonite / kg','রেট: বেন্টোনাইট / কেজি'],
+t_wEarth:['PWD: excavation / cft','পিডব্লিউডি: মাটি কাটা / সিএফটি'], t_wFill:['PWD: sand filling / cft','পিডব্লিউডি: বালি ভরাট / সিএফটি'], t_wSoling:['PWD: soling / sft','পিডব্লিউডি: সোলিং / এসএফটি'], t_wRod:['PWD: rod / ton','পিডব্লিউডি: রড / টন'],
+t_wForm:['PWD: formwork / sft','পিডব্লিউডি: ফর্মওয়ার্ক / এসএফটি'], t_wConc:['PWD: concrete / cft','পিডব্লিউডি: কংক্রিট / সিএফটি'], t_wPlace:['PWD: placing concrete / cft','পিডব্লিউডি: কংক্রিট ঢালাই / সিএফটি']
+,
+home:['All sections','সব সেকশন'], final:['Final estimate','ফাইনাল এস্টিমেট'], back:['All sections','সব সেকশন'], inc:['Include in final estimate','ফাইনাল এস্টিমেটে যোগ করুন'], soon:['Coming soon','শীঘ্রই আসছে'],
+cat_sub:['Sub structure','সাব স্ট্রাকচার'], cat_sup:['Super structure','সুপার স্ট্রাকচার'], cat_fin:['Finishing work','ফিনিশিং কাজ'],
+home_t:['What do you want to estimate?','কোন কাজের এস্টিমেট করবেন?'], home_h:['1. Open a section and enter the values from your drawing.  2. Repeat for every section you need.  3. Open Final estimate to see everything added together. Ticked sections are counted in the final estimate.','১. একটি সেকশন খুলে ড্রয়িং থেকে মান বসান।  ২. প্রয়োজনীয় সব সেকশনে একইভাবে করুন।  ৩. সব একসাথে দেখতে ফাইনাল এস্টিমেট খুলুন। টিক দেওয়া সেকশনগুলো ফাইনাল এস্টিমেটে ধরা হয়।'],
+types:['types','টাইপ'], nodata:['No values yet – tap to start','এখনো মান নেই – শুরু করতে চাপুন'], final_h:['Every ticked section that has values, added together.','মান দেওয়া ও টিক দেওয়া সব সেকশন একসাথে।'],
+none:['Nothing to show yet. Open a section from All sections and enter its values.','এখনো কিছু নেই। সব সেকশন থেকে একটি খুলে মান বসান।'], c_sec:['Section','সেকশন'], grand:['Grand total','সর্বমোট'], mat:['Materials for the whole estimate','পুরো এস্টিমেটের মালামাল'], bysec:['Cost by section','সেকশন অনুযায়ী খরচ'], see_final:['See final estimate →','ফাইনাল এস্টিমেট দেখুন →'], detail:['Details','বিস্তারিত']
+};
+/* ---------- CATALOG: every section on the home screen. An entry becomes clickable when MODS has the same id. ---------- */
+const CAT = [
+['sub', '#8A5A2B', [['precast','Pre-cast pile','প্রি-কাস্ট পাইল'],['pile','Cast-in-situ pile','কাস্ট-ইন-সিটু পাইল'],['capR','Rectangular pile cap','আয়তাকার পাইল ক্যাপ'],['capT','Trapezoidal pile cap','ট্রাপিজয়ডাল পাইল ক্যাপ'],['cap3','3-pile cap','৩-পাইল ক্যাপ'],['capP','Polygon pile cap','পলিগন পাইল ক্যাপ'],['mat','Mat foundation','ম্যাট ফাউন্ডেশন'],['footing','Footing','ফুটিং'],['scolT','Short tied column','শর্ট টাইড কলাম'],['scolC','Short circular column','শর্ট সার্কুলার কলাম'],['gbeam','Grade beam','গ্রেড বিম'],['fbeam','Foundation beam','ফাউন্ডেশন বিম'],['rwall','RCC retaining wall','আরসিসি রিটেইনিং ওয়াল'],['lift','Lift core','লিফট কোর'],['ugwr','Underground water reservoir','আন্ডারগ্রাউন্ড ওয়াটার রিজার্ভার'],['gslab','Ground floor slab','গ্রাউন্ড ফ্লোর স্ল্যাব'],['septic','Septic tank','সেপটিক ট্যাংক']]],
+['sup', '#2F5D7C', [['tc1','GB to 1st floor tied column','জিবি থেকে ১ম তলা টাইড কলাম'],['tc2','1st to 3rd floor tied column','১ম থেকে ৩য় তলা টাইড কলাম'],['tc3','3rd to above floor tied column','৩য় তলার উপরের টাইড কলাম'],['tc4','Roof to above tied column','ছাদের উপরের টাইড কলাম'],['cc1','GB to 1st floor circular column','জিবি থেকে ১ম তলা সার্কুলার কলাম'],['cc2','1st to 3rd floor circular column','১ম থেকে ৩য় তলা সার্কুলার কলাম'],['cc3','3rd to above floor circular column','৩য় তলার উপরের সার্কুলার কলাম'],['cc4','Roof to above circular column','ছাদের উপরের সার্কুলার কলাম'],['beam1','1st floor beam','১ম তলার বিম'],['beam2','2nd to above floor beam','২য় তলা ও উপরের বিম'],['stairR','Round stair','গোল সিঁড়ি'],['stair2','2-step stair','২-ধাপ সিঁড়ি'],['stair3','3-step stair','৩-ধাপ সিঁড়ি'],['slab1','1st floor slab','১ম তলার স্ল্যাব'],['slab2','Above floor slab','উপরের তলার স্ল্যাব'],['wall1','RCC wall type-1','আরসিসি ওয়াল টাইপ-১'],['wall2','RCC wall type-2','আরসিসি ওয়াল টাইপ-২'],['owh','Overhead water tank','ওভারহেড ওয়াটার ট্যাংক']]],
+['fin', '#2E7D6B', [['brick1','1st floor brick work','১ম তলার ইটের গাঁথুনি'],['brick2','Above floor brick work','উপরের তলার ইটের গাঁথুনি'],['lintel','Lintel','লিন্টেল'],['fslab','False slab','ফলস স্ল্যাব'],['plast1','1st floor plaster','১ম তলার প্লাস্টার'],['plast2','Above floor plaster','উপরের তলার প্লাস্টার'],['paint1','1st floor paint','১ম তলার রং'],['paint2','Above floor paint','উপরের তলার রং'],['tiles','Tiles work','টাইলসের কাজ'],['door','Wood door','কাঠের দরজা'],['window','Window + verandah','জানালা + বারান্দা'],['gate','MS gate + railing','এমএস গেট + রেলিং'],['alum','Aluminium','অ্যালুমিনিয়াম'],['sanit','Sanitary work','স্যানিটারি কাজ'],['elec','Electrical work','ইলেকট্রিক্যাল কাজ'],['gas','Gas work','গ্যাসের কাজ'],['substn','Sub-station + lift + generator','সাব-স্টেশন + লিফট + জেনারেটর'],['labour','Labour cost','লেবার খরচ']]]];
+let lang = 'en';
+const t = k => { const r = I18N[k]; if (!r) return k; const i = LANGS.findIndex(l => l[0] === lang); return r[i] || r[0]; };
+
+/*CALC-START*/
+const UW = d => d * d / 532;                       // kg per ft, d in mm
+const n0 = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+function calcFooting(r, S) {
+  const g = k => n0(r[k]), N = g('nos'), L = g('L'), B = g('B'), A = L * B, cov = g('cov'), c = cov / 12, hk = g('hook') / 12;
+  const lenL = L - 2 * c + 2 * hk, lenS = B - 2 * c + 2 * hk;
+  const bar = (k, d, s, len, span) => { const n = d && s > 0 && span > 0 ? (span * 12 - 2 * cov) / s + 1 : 0; return { k, d, n, len: n ? len : 0, kg: n * len * UW(d) * N }; };
+  const rods = [bar('r_bl', g('bLd'), g('bLs'), lenL, B), bar('r_bs', g('bSd'), g('bSs'), lenS, L), bar('r_tl', g('tLd'), g('tLs'), lenL, B), bar('r_ts', g('tSd'), g('tSs'), lenS, L)];
+  const per = A ? 2 * ((L - 2 * c) + (B - 2 * c)) : 0, sn = g('sbd') ? g('sbn') : 0;
+  rods.push({ k: 'r_sb', d: g('sbd'), n: sn, len: sn ? per : 0, kg: sn * per * UW(g('sbd')) * N });
+  const q = { N };
+  q.earth = A * g('D') * N; q.fill = A * g('sand') / 12 * N; q.soling = r.soling ? A * N : 0; q.cc = A * g('cc') / 12 * N;
+  const h = g('sh') / 12, a2 = g('cL') * g('cB') / 144;
+  q.rccFlat = A * g('T') / 12 * N; q.rccSlope = h > 0 ? h / 3 * (A + a2 + Math.sqrt(A * a2)) * N : 0; q.rcc = q.rccFlat + q.rccSlope;
+  q.form = 2 * (L + B) * g('T') / 12 * N;
+  const s1 = S.rc + S.rs + S.ra || 1, d1 = q.rcc * S.dry, s2 = S.cc1 + S.cc2 + S.cc3 || 1, d2 = q.cc * S.dry, brick = S.agg === 'brick';
+  q.cemR = d1 * S.rc / s1 / S.bag; q.sandR = d1 * S.rs / s1; q.aggR = d1 * S.ra / s1;
+  q.cemC = d2 * S.cc1 / s2 / S.bag; q.sandC = d2 * S.cc2 / s2; q.chipC = d2 * S.cc3 / s2;
+  q.cement = q.cemR + q.cemC; q.sandT = q.sandR + q.sandC; q.stone = brick ? 0 : q.aggR; q.bricks = (q.chipC + (brick ? q.aggR : 0)) * S.bpc;
+  q.steel = rods.reduce((s, x) => s + x.kg, 0);
+  return { q, rods, x: { lenL, lenS, per } };
+}
+function calcPile(r, S) {
+  const g = k => n0(r[k]), N = g('nos'), D = g('dia'), L = g('aH') + g('bL') + g('cL');
+  const aL = g('aH') ? g('aH') + g('cut') - g('bcc') : 0, pitch = g('sp'), sd = g('sd');
+  let turns = 0, one = 0, sp = 0;
+  if (pitch > 0 && sd > 0 && D > 0) {
+    turns = Math.max(0, (L - g('cut') - g('bcc')) * 12 / pitch);
+    one = Math.sqrt(Math.pow(Math.PI * (D - 2 * g('cov') - sd / 25.4), 2) + pitch * pitch) / 12;
+    sp = turns * one;
+    if (g('slap') > 0 && S.stock > 0) sp += g('slap') * Math.max(0, Math.ceil(sp / S.stock) - 1);
+  }
+  const P = (i, d, n, len) => ({ k: 'r_p' + i, d, n: d && len ? n : 0, len: d && n ? len : 0, kg: n * len * UW(d) * N });
+  const rods = [P(0, g('aLd'), g('aLn'), aL ? aL + g('aLlap') : 0), P(1, g('aSd'), g('aSn'), aL ? aL + g('aSlap') : 0),
+    P(2, g('bLd'), g('bLn'), g('bL') ? g('bL') + g('bLlap') : 0), P(3, g('bSd'), g('bSn'), g('bL') ? g('bL') + g('bSlap') : 0),
+    P(4, g('cd'), g('cn'), g('cL')), P(5, sd, sp ? 1 : 0, sp), P(6, g('ed'), g('en'), g('eL'))];
+  const q = { N, len: L };
+  q.rcc = Math.PI / 4 * Math.pow(D / 12, 2) * L * N;
+  const sum = S.rc + S.rs + S.ra || 1, dry = q.rcc * S.pdry;
+  q.cement = dry * S.rc / sum / S.bag; q.sandT = Math.ceil(dry * S.rs / sum - 1e-9); q.stone = Math.ceil(dry * S.ra / sum - 1e-9);
+  q.bent = S.bent * L * N; q.steel = rods.reduce((s, x) => s + x.kg, 0);
+  q.pct = D ? (g('aLn') * g('aLd') * g('aLd') + g('aSn') * g('aSd') * g('aSd')) / Math.pow(D * 25.4, 2) * 100 : 0;
+  return { q, rods, x: { turns, one, sp, aL } };
+}
+/*CALC-END*/
+
+/* ---------- MODULES: form layout, sample, result lists, cost lines ---------- */
+const sec = (p, first) => [[p + (first ? 'H' : 'L'), first ? 'f_h' : 'f_len', 'ft'], [p + 'Ld', 'f_Ld', 'mm', 'd'], [p + 'Ln', 'f_Ln', 'nos'], [p + 'Llap', 'f_Llap', 'ft'], [p + 'Sd', 'f_Sd', 'mm', 'd'], [p + 'Sn', 'f_Sn', 'nos'], [p + 'Slap', 'f_Slap', 'ft']];
+const MODS = {
+  footing: {
+    calc: calcFooting, prefix: 'F',
+    sample: { type: 'F13', nos: 1, L: 9, B: 5.66, D: 7, T: 18, bLd: 16, bLs: 5, bSd: 16, bSs: 5, tLd: 12, tLs: 5, tSd: 12, tSs: 5, sbd: 10, sbn: 1, cov: 3, hook: 9, sand: 24, cc: 3, cL: 20, cB: 14 },
+    groups: [
+      ['g_fsize', '#0f766e', [['type', 'f_type', '', 't'], ['nos', 'f_nos', 'nos'], ['L', 'f_L', 'ft'], ['B', 'f_B', 'ft'], ['D', 'f_D', 'ft'], ['T', 'f_T', 'in']]],
+      ['g_bot', '#2563eb', [['bLd', 'f_ld', 'mm', 'd'], ['bLs', 'f_ls', 'in'], ['bSd', 'f_sd', 'mm', 'd'], ['bSs', 'f_ss', 'in']]],
+      ['g_top', '#7c3aed', [['tLd', 'f_ld', 'mm', 'd'], ['tLs', 'f_ls', 'in'], ['tSd', 'f_sd', 'mm', 'd'], ['tSs', 'f_ss', 'in']]],
+      ['g_extra', '#c2410c', [['cov', 'f_cov', 'in'], ['hook', 'f_hook', 'in'], ['sbd', 'f_sbd', 'mm', 'd'], ['sbn', 'f_sbn', 'nos']]],
+      ['g_under', '#a16207', [['sand', 'f_sand', 'in'], ['cc', 'f_cc', 'in'], ['soling', 'f_soling', '', 'c']]],
+      ['g_slope', '#64748b', [['sh', 'f_sh', 'in'], ['cL', 'f_cL', 'in'], ['cB', 'f_cB', 'in']]]
+    ],
+    tiles: [['rcc', 'cft', 0], ['steel', 'kg', 1], ['cement', 'bag', 1], ['earth', 'cft', 0]],
+    qty: [['earth', 'cft', 0], ['fill', 'cft', 0], ['soling', 'sft', 0], ['cc', 'cft', 0], ['rcc', 'cft', 0], ['form', 'sft', 0], ['cement', 'bag', 1], ['sandT', 'cft', 0], ['stone', 'cft', 0], ['bricks', 'nos', 0]],
+    cost: (Q, S) => [['q_earth', Q.earth, 'cft', S.pEarth], ['k_fillc', Q.fill * S.comp, 'cft', S.pFill], ['q_soling', Q.soling, 'sft', S.pSoling], ['k_rod', Q.steel, 'kg', S.pRod], ['q_form', Q.form, 'sft', S.pForm], ['q_cement', Q.cement, 'bag', S.pCem],
+      ['k_sandA', Q.sandT * S.fm / 100, 'cft', S.pSandA], ['k_sandB', Q.sandT * (100 - S.fm) / 100, 'cft', S.pSandB], ['q_stone', Q.stone, 'cft', S.pStone], ['q_bricks', Q.bricks, 'nos', S.pBrick]],
+    pwd: (Q, S) => [['q_earth', Q.earth, 'cft', S.wEarth], ['k_fillc', Q.fill * S.comp, 'cft', S.wFill], ['q_soling', Q.soling, 'sft', S.wSoling], ['k_rod', Q.steel / 1000, 'ton', S.wRod], ['q_form', Q.form, 'sft', S.wForm], ['k_conc', Q.rcc + Q.cc, 'cft', S.wConc], ['k_place', Q.rcc + Q.cc, 'cft', S.wPlace]],
+    steps: (r, o, S) => { const g = k => n0(r[k]), q = o.q; return [
+      `${t('q_earth')} = L × B × D × ${t('f_nos')} = <code>${g('L')} × ${g('B')} × ${g('D')} × ${g('nos')} = ${f(q.earth, 1)} ${t('u_cft')}</code>`,
+      `${t('q_fill')} / ${t('q_cc')} = L × B × thickness ÷ 12 =<code>${f(q.fill, 1)}</code> / <code>${f(q.cc, 1)} ${t('u_cft')}</code>`,
+      `${t('q_rcc')} = L × B × T ÷ 12 = <code>${g('L')} × ${g('B')} × ${g('T')} ÷ 12 × ${g('nos')} = ${f(q.rccFlat, 1)} ${t('u_cft')}</code>` + (q.rccSlope ? ` + <code>${f(q.rccSlope, 1)}</code> (h/3 × (A₁ + A₂ + √(A₁A₂)))` : ''),
+      `${t('q_form')} = 2 × (L + B) × T ÷ 12 = <code>${f(q.form, 1)} ${t('u_sft')}</code>`,
+      `${t('r_bl')}: ${t('s_bar')} = L − 2×cover + 2×hook = <code>${f(o.x.lenL, 2)} ${t('u_ft')}</code>; ${t('s_cnt')} = (B − 2×cover) ÷ spacing + 1 = <code>${f(o.rods[0].n, 2)}</code>`,
+      `${t('r_bs')}: ${t('s_bar')} = B − 2×cover + 2×hook = <code>${f(o.x.lenS, 2)} ${t('u_ft')}</code>; ${t('s_cnt')} = (L − 2×cover) ÷ spacing + 1 = <code>${f(o.rods[1].n, 2)}</code>`,
+      `${t('r_sb')}: ${t('s_bind')} = 2 × ((L − 2×cover) + (B − 2×cover)) = <code>${f(o.x.per, 2)} ${t('u_ft')}</code>`,
+      t('s_w'), t('s_mat') + ` · RCC ${S.rc}:${S.rs}:${S.ra}, C.C ${S.cc1}:${S.cc2}:${S.cc3}`]; },
+    diagram: r => { const T = n0(r.T) || 18, s = n0(r.sand), c = n0(r.cc), sc = 60 / Math.max(T + s + c, 24), y0 = 70, th = T * sc, ch = c * sc, sh = s * sc;
+      return `<svg viewBox="0 0 220 ${y0 + th + ch + sh + 22}" width="220" role="img"><line x1="0" x2="220" y1="18" y2="18" stroke="#94a3b8" stroke-dasharray="4 3"/><rect x="92" y="18" width="36" height="${y0 - 18}" fill="#cbd5e1"/>
+        <rect x="30" y="${y0}" width="160" height="${th}" fill="#0f766e"/><text x="110" y="${y0 + th / 2 + 4}" fill="#fff" font-size="11" text-anchor="middle">T ${T}″</text>
+        ${c ? `<rect x="24" y="${y0 + th}" width="172" height="${ch}" fill="#94a3b8"/>` : ''}${s ? `<rect x="24" y="${y0 + th + ch}" width="172" height="${sh}" fill="#fcd34d"/>` : ''}
+        <text x="110" y="${y0 + th + ch + sh + 15}" font-size="11" text-anchor="middle" fill="#334155">L ${esc(r.L || '–')}′ × B ${esc(r.B || '–')}′</text><text x="4" y="${(18 + y0) / 2}" font-size="11" fill="#334155">D ${esc(r.D || '–')}′</text></svg>`; }
+  },
+  pile: {
+    calc: calcPile, prefix: 'P',
+    sample: { type: 'P1', nos: 1, dia: 20, cut: 3, bcc: 2, aLd: 16, aLn: 7, aSd: 16, aSn: 4, aH: 55, aLlap: 2.5, aSlap: 2.5, bLd: 16, bLn: 7, bSd: 16, bSn: 7, bL: 17, bLlap: 10, bSlap: 10, cd: 16, cn: 8, cL: 7, sd: 10, sp: 6, cov: 3, ed: 10, en: 5, eL: 5 },
+    groups: [
+      ['g_pile', '#0f766e', [['type', 'f_type', '', 't'], ['nos', 'f_nos', 'nos'], ['dia', 'f_pdia', 'in'], ['cut', 'f_cut', 'ft'], ['bcc', 'f_bcc', 'ft']]],
+      ['g_A', '#2563eb', sec('a', 1), 'g_sec_h'], ['g_B', '#16a34a', sec('b'), 'g_sec_h'],
+      ['g_C', '#7c3aed', [['cL', 'f_len', 'ft'], ['cd', 'f_bar', 'mm', 'd'], ['cn', 'f_barn', 'nos']], 'g_sec_h'],
+      ['g_sp', '#c2410c', [['sd', 'f_bar', 'mm', 'd'], ['sp', 'f_pitch', 'in'], ['cov', 'f_cov', 'in'], ['slap', 'f_splap', 'ft']]],
+      ['g_ex', '#0891b2', [['ed', 'f_bar', 'mm', 'd'], ['en', 'f_barn', 'nos'], ['eL', 'f_exl', 'ft']]]
+    ],
+    tiles: [['len', 'ft', 2], ['rcc', 'cft', 0], ['steel', 'kg', 1], ['pct', 'pct', 2]],
+    qty: [['rcc', 'cft', 0], ['cement', 'bag', 2], ['sandT', 'cft', 0], ['stone', 'cft', 0], ['bent', 'kg', 2]],
+    cost: (Q, S) => [['q_cement', Q.cement, 'bag', S.pCem], ['q_sandT', Q.sandT, 'cft', S.pSandA], ['q_stone', Q.stone, 'cft', S.pStone], ['k_rod', Q.steel, 'kg', S.pRod], ['q_bent', Q.bent, 'kg', S.pBent]],
+    steps: (r, o, S) => { const g = k => n0(r[k]), q = o.q; return [
+      `${t('q_len')} = A + B + C = <code>${g('aH')} + ${g('bL')} + ${g('cL')} = ${f(q.len, 2)} ${t('u_ft')}</code>`,
+      `${t('g_A')}: ${t('s_bar')} = height + cut-off − bottom cover + lap = <code>${g('aH')} + ${g('cut')} − ${g('bcc')} + ${g('aLlap')} = ${f(o.rods[0].len, 2)} ${t('u_ft')}</code>`,
+      `${t('g_B')}: ${t('s_bar')} = length + lap = <code>${f(o.rods[2].len, 2)} ${t('u_ft')}</code> · ${t('g_C')}: <code>${f(o.rods[4].len, 2)} ${t('u_ft')}</code>`,
+      `${t('s_turn')} = (L − cut-off − bottom cover) ÷ pitch = <code>${f(o.x.turns, 1)}</code>; ${t('s_one')} = √((π × (D − 2×cover − d))² + pitch²) = <code>${f(o.x.one, 3)} ${t('u_ft')}</code>; ${t('s_spl')} = <code>${f(o.x.sp, 2)} ${t('u_ft')}</code>`,
+      `${t('q_rcc')} = π/4 × D² × L = <code>${f(q.rcc, 1)} ${t('u_cft')}</code>`, t('s_w'), t('s_mat') + ` · ${S.rc}:${S.rs}:${S.ra}`]; },
+    diagram: r => { const a = n0(r.aH), b = n0(r.bL), c = n0(r.cL), L = a + b + c || 1, H = 150, col = ['#2563eb', '#16a34a', '#7c3aed']; let y = 14, s = '';
+      [[a, 'A'], [b, 'B'], [c, 'C']].forEach(([v, n], i) => { const h = v / L * H; if (v) s += `<rect x="60" y="${y}" width="30" height="${h}" fill="${col[i]}"/><text x="98" y="${y + h / 2 + 4}" font-size="11" fill="#334155">${n} · ${v}′</text>`; y += h; });
+      return `<svg viewBox="0 0 220 ${H + 24}" width="220" role="img"><line x1="0" x2="220" y1="14" y2="14" stroke="#94a3b8" stroke-dasharray="4 3"/>${s}<text x="4" y="${H / 2 + 14}" font-size="11" fill="#334155">⌀ ${esc(r.dia || '–')}″</text></svg>`; }
+  }
+};
+/* ---------- STANDARD-FORMULA SECTIONS (common Bangladesh practice; every constant is editable in Settings) ---------- */
+const rod = (k, d, n, len, N) => { const ok = d > 0 && n > 0 && len > 0; return { k, d, n: ok ? n : 0, len: ok ? len : 0, kg: ok ? n * len * UW(d) * N : 0 }; };
+const conc = (q, vol, S) => { const s = S.rc + S.rs + S.ra || 1, d = vol * S.dry, br = S.agg === 'brick'; q.rcc = vol; q.cement = d * S.rc / s / S.bag; q.sandT = d * S.rs / s; q.stone = br ? 0 : d * S.ra / s; q.bricks = br ? d * S.ra / s * S.bpc : 0; };
+const fin = (q, rods) => { q.steel = rods.reduce((s, x) => s + x.kg, 0); return { q, rods, x: {} }; };
+const per = (span, s) => s > 0 && span > 0 ? span * 12 / s + 1 : 0;
+function calcCol(r, S, round) {
+  const g = k => n0(r[k]), N = g('nos'), b = g('b'), d = g('d'), H = g('H'), c = g('cov'), q = { N };
+  const tl = ((round ? Math.PI * (b - 2 * c) : 2 * ((b - 2 * c) + (d - 2 * c))) + 2 * g('thk')) / 12;
+  const rods = [rod('r_m1', g('d1'), g('n1'), H + g('lap'), N), rod('r_m2', g('d2'), g('n2'), H + g('lap'), N), rod(round ? 'r_ring' : 'r_tie', g('td'), per(H, g('ts')) * (g('tset') || 1), tl, N)];
+  conc(q, (round ? Math.PI / 4 * b * b : b * d) / 144 * H * N, S); q.form = (round ? Math.PI * b : 2 * (b + d)) / 12 * H * N; return fin(q, rods);
+}
+function calcBeam(r, S, sidesOnly) {
+  const g = k => n0(r[k]), N = g('nos'), b = g('b'), h = g('d'), L = g('L'), c = g('cov'), q = { N };
+  const rods = [rod('r_top', g('td1'), g('tn1'), L + g('lap'), N), rod('r_bot', g('bd1'), g('bn1'), L + g('lap'), N), rod('r_ext', g('ed1'), g('en1'), g('el1'), N),
+    rod('r_stir', g('td'), per(L, g('ts')), (2 * ((b - 2 * c) + (h - 2 * c)) + 2 * g('thk')) / 12, N)];
+  conc(q, b * h / 144 * L * N, S); q.form = (sidesOnly ? 2 * h : b + 2 * h) / 12 * L * N; return fin(q, rods);
+}
+function calcWall(r, S) {
+  const g = k => n0(r[k]), N = g('nos'), L = g('L'), H = g('H'), lay = g('lay') || 1, q = { N };
+  const rods = [rod('r_v', g('vd'), per(L, g('vs')) * lay, H + g('lap'), N), rod('r_h', g('hd'), per(H, g('hs')) * lay, L + g('lap'), N)];
+  conc(q, L * H * g('T') / 12 * N, S); q.form = 2 * L * H * N; return fin(q, rods);
+}
+function calcTank(r, S, dig) {
+  const g = k => n0(r[k]), N = g('nos'), L = g('L'), B = g('B'), H = g('H'), tw = g('tw') / 12, tb = g('tb') / 12, tt = g('tt') / 12, Lo = L + 2 * tw, Bo = B + 2 * tw, P = 2 * (L + B + 2 * tw), q = { N };
+  const area = (tb ? Lo * Bo : 0) + P * H + (tt ? Lo * Bo : 0), s = g('ms');
+  const rods = [rod('r_mesh', g('md'), 1, s > 0 ? area * (g('lay') || 1) * 24 / s : 0, N)];
+  conc(q, (Lo * Bo * (tb + tt) + P * H * tw) * N, S); q.form = (2 * P * H + (tt ? L * B : 0)) * N; q.earth = dig ? Lo * Bo * (H + tb + tt) * N : 0; return fin(q, rods);
+}
+function calcStair(r, S) {
+  const g = k => n0(r[k]), N = g('nos'), fl = g('fl') || 1, W = g('sw'), G = g('go'), Hf = g('fh'), t = g('waist') / 12, R = g('riser'), T = g('tread'), q = { N };
+  const slope = Math.sqrt(G * G + Hf * Hf), steps = R > 0 ? Hf * 12 / R : 0, land = g('ll') * g('lw') * g('ln'), area = slope * W * fl + land;
+  const rods = [rod('r_m1', g('md'), 1, g('ms') > 0 ? area * 12 / g('ms') : 0, N), rod('r_dist', g('dd'), 1, g('ds') > 0 ? area * 12 / g('ds') : 0, N)];
+  conc(q, (area * t + 0.5 * R / 12 * T / 12 * W * steps * fl) * N, S); q.form = (area + steps * fl * R / 12 * W) * N; return fin(q, rods);
+}
+const wallArea = r => Math.max(0, n0(r.L) * n0(r.H) - n0(r.ded)) * n0(r.nos);
+const mortar = (q, dry, m, S) => { q.cement = dry / (1 + m) / S.bag; q.sandT = dry * m / (1 + m); q.steel = 0; q.ok = dry > 0 ? 1 : 0; return { q, rods: [], x: {} }; };
+function calcBrick(r, S) { const A = wallArea(r), vol = A * n0(r.wt) / 12, q = { area: A, bwv: vol, bricks: vol * S.bpw }; return mortar(q, vol * S.mshare * S.dry, n0(r.msp) || S.msp, S); }
+function calcPlaster(r, S) { const A = wallArea(r); return mortar({ area: A }, A * n0(r.pt) / 12 * S.dry, n0(r.msp) || 4, S); }
+function calcTiles(r, S) { const A = n0(r.L) * n0(r.B) * n0(r.nos), ta = n0(r.ta) * n0(r.tb) / 144; return mortar({ area: A, tilesN: ta ? A / ta * (1 + S.tw / 100) : 0, amt: A * n0(r.rate) }, A * n0(r.bed) / 12 * S.dry, n0(r.msp) || 4, S); }
+function calcPaint(r, S) { const A = wallArea(r); return { q: { area: A, lit: A * (n0(r.coats) || 1) / S.cov, amt: A * n0(r.rate), steel: 0, ok: A > 0 ? 1 : 0 }, rods: [], x: {} }; }
+function calcArea(r) { const A = n0(r.W) * n0(r.H) * n0(r.nos); return { q: { area: A, amt: A * n0(r.rate), steel: 0, ok: A > 0 ? 1 : 0 }, rods: [], x: {} }; }
+function calcList(r) { const n = n0(r.qty); return { q: { qty: n, amt: n * n0(r.rate), steel: 0, ok: n > 0 ? 1 : 0 }, rods: [], x: {} }; }
+const shaped = shape => (r, S) => calcFooting(Object.assign({}, r, shape(r)), S);
+const slabCalc = (r, S) => { const o = calcFooting(r, S); o.q.form += n0(r.L) * n0(r.B) * n0(r.nos); return o; };
+
+const FG = MODS.footing.groups, NM = ['type', 'f_type', '', 't'], NOS = ['nos', 'f_nos', 'nos'], COV = ['cov', 'f_cov', 'in'], RATE = ['rate', 'f_rate', 'tksft'];
+const TIE = ['g_tie', '#c2410c', [['td', 'f_td', 'mm', 'd'], ['ts', 'f_ts', 'in'], ['thk', 'f_thk', 'in'], COV]];
+const MAINB = ['g_main', '#2563eb', [['d1', 'f_d1', 'mm', 'd'], ['n1', 'f_n1', 'nos'], ['d2', 'f_d2', 'mm', 'd'], ['n2', 'f_n2', 'nos'], ['lap', 'f_lap', 'ft']]];
+const sizeG = (...fs) => ['g_size', '#0f766e', [NM, NOS, ...fs]];
+const RT = [['rcc', 'cft', 0], ['steel', 'kg', 1], ['cement', 'bag', 1], ['form', 'sft', 0]], RQ = MODS.footing.qty, RC = MODS.footing.cost;
+const mk = (calc, prefix, sg, groups, how, def, tiles, qty, cost, extra) => Object.assign({ calc, prefix, sg, groups, how: [how], def, tiles: tiles || RT, qty: qty || RQ, cost: cost || RC }, extra);
+const perItem = (calc, key, unit) => (Q, S, items) => items.map(r => ['​' + (r.type || '—'), calc(r, S).q[key], typeof unit === 'function' ? unit(r) : unit, n0(r.rate), typeof unit === 'function']);
+const matCost = (Q, S) => [['q_bricks', Q.bricks, 'nos', S.pBrick], ['q_cement', Q.cement, 'bag', S.pCem], ['k_sandB', Q.sandT, 'cft', S.pSandB]];
+const capDef = { cov: 3, hook: 9 }, colDef = { cov: 1.5, thk: 3 };
+const cap = (prefix, shape, fs) => mk(shape ? shaped(shape) : calcFooting, prefix, 'RG', [sizeG(...fs, ['D', 'f_D', 'ft'], ['T', 'f_t', 'in']), FG[1], FG[2], FG[3], FG[4]], 'h_block', capDef);
+const col = prefix => mk(calcCol, prefix, 'R', [sizeG(['b', 'f_b', 'in'], ['d', 'f_dd', 'in'], ['H', 'f_H', 'ft']), MAINB, TIE], 'h_col', colDef);
+const ccol = prefix => mk((r, S) => calcCol(r, S, 1), prefix, 'R', [sizeG(['b', 'f_Dc', 'in'], ['H', 'f_H', 'ft']), MAINB, TIE], 'h_ccol', colDef);
+const beam = (prefix, side) => mk((r, S) => calcBeam(r, S, side), prefix, 'R', [sizeG(['b', 'f_b', 'in'], ['d', 'f_dd', 'in'], ['L', 'f_Lft', 'ft']),
+  ['g_main', '#2563eb', [['td1', 'f_topd', 'mm', 'd'], ['tn1', 'f_topn', 'nos'], ['bd1', 'f_botd', 'mm', 'd'], ['bn1', 'f_botn', 'nos'], ['lap', 'f_lap', 'ft'], ['ed1', 'f_extd', 'mm', 'd'], ['en1', 'f_extn', 'nos'], ['el1', 'f_extl', 'ft']]], TIE], 'h_beam', colDef);
+const slab = (prefix, ground) => mk(ground ? calcFooting : slabCalc, prefix, ground ? 'RG' : 'R', [sizeG(['L', 'f_L', 'ft'], ['B', 'f_B', 'ft'], ['T', 'f_t', 'in']), FG[1], FG[2], ['g_cov', '#c2410c', [COV, ['hook', 'f_hook', 'in']]]].concat(ground ? [FG[4]] : []), 'h_slab', { cov: 0.75 });
+const wall = prefix => mk(calcWall, prefix, 'R', [sizeG(['L', 'f_Lft', 'ft'], ['H', 'f_H', 'ft'], ['T', 'f_t', 'in']), ['g_mesh', '#2563eb', [['vd', 'f_vd', 'mm', 'd'], ['vs', 'f_vs', 'in'], ['hd', 'f_hd', 'mm', 'd'], ['hs', 'f_hs', 'in'], ['lay', 'f_lay', 'nos'], ['lap', 'f_lap', 'ft']]]], 'h_wall', { lay: 2 });
+const tank = (prefix, dig) => mk((r, S) => calcTank(r, S, dig), prefix, 'RG', [sizeG(['L', 'f_iL', 'ft'], ['B', 'f_iB', 'ft'], ['H', 'f_iH', 'ft'], ['tw', 'f_tw', 'in'], ['tb', 'f_tb', 'in'], ['tt', 'f_tt', 'in']), ['g_mesh', '#2563eb', [['md', 'f_md', 'mm', 'd'], ['ms', 'f_ms', 'in'], ['lay', 'f_lay', 'nos']]]], 'h_tank', { lay: 2 });
+const stair = (prefix, fl) => mk(calcStair, prefix, 'R', [['g_stair', '#0f766e', [NM, NOS, ['fl', 'f_fl', 'nos'], ['sw', 'f_sw', 'ft'], ['go', 'f_go', 'ft'], ['fh', 'f_fh', 'ft'], ['waist', 'f_waist', 'in'], ['riser', 'f_riser', 'in'], ['tread', 'f_tread', 'in']]],
+  ['g_land', '#7c3aed', [['ll', 'f_ll', 'ft'], ['lw', 'f_lw', 'ft'], ['ln', 'f_lnn', 'nos']]], ['g_mesh', '#2563eb', [['md', 'f_d1', 'mm', 'd'], ['ms', 'f_ms', 'in'], ['dd', 'f_distd', 'mm', 'd'], ['ds', 'f_dists', 'in']]]], 'h_stair', { fl, waist: 6, riser: 6, tread: 10 });
+const WALLF = [NM, NOS, ['L', 'f_Lft', 'ft'], ['H', 'f_H', 'ft'], ['ded', 'f_ded', 'sft']];
+const brick = prefix => mk(calcBrick, prefix, 'MB', [['g_size', '#0f766e', WALLF.concat([['wt', 'f_wt', 'in'], ['msp', 'f_msp', '']])]], 'h_brick', { wt: 10 }, [['bwv', 'cft', 0], ['bricks', 'nos', 0], ['cement', 'bag', 1], ['sandT', 'cft', 0]], [['area', 'sft', 0], ['bwv', 'cft', 0], ['bricks', 'nos', 0], ['cement', 'bag', 1], ['sandT', 'cft', 0]], matCost);
+const plaster = prefix => mk(calcPlaster, prefix, 'M', [['g_size', '#0f766e', WALLF.concat([['pt', 'f_pt', 'in'], ['msp', 'f_msp', '']])]], 'h_plast', { pt: 0.5, msp: 4 }, [['area', 'sft', 0], ['cement', 'bag', 1], ['sandT', 'cft', 0]], [['area', 'sft', 0], ['cement', 'bag', 1], ['sandT', 'cft', 0]], matCost);
+const paint = prefix => mk(calcPaint, prefix, 'CX', [['g_size', '#0f766e', WALLF.concat([['coats', 'f_coats', 'nos'], RATE])]], 'h_paint', { coats: 2 }, [['area', 'sft', 0], ['lit', 'lit', 1], ['amt', 'tk', 0]], [['area', 'sft', 0], ['lit', 'lit', 1], ['amt', 'tk', 0]], perItem(calcPaint, 'area', 'sft'));
+const areaItem = prefix => mk(calcArea, prefix, 'X', [['g_item', '#0f766e', [NM, NOS, ['W', 'f_W', 'ft'], ['H', 'f_H', 'ft'], RATE]]], 'h_area', {}, [['area', 'sft', 0], ['amt', 'tk', 0]], [['area', 'sft', 0], ['amt', 'tk', 0]], perItem(calcArea, 'area', 'sft'));
+const listItem = (prefix, preset) => mk(calcList, prefix, 'X', [['g_item', '#0f766e', [NM, ['qty', 'f_qty', ''], ['unit', 'f_unit', '', 't'], ['rate', 'f_rate', 'tk']]]], 'h_list', { unit: 'nos' }, [['amt', 'tk', 0]], [['amt', 'tk', 0]], perItem(calcList, 'qty', r => r.unit || 'nos'), { preset });
+Object.assign(MODS.footing, { sg: 'RGW', def: capDef }); Object.assign(MODS.pile, { sg: 'P', def: { cov: 3 } });
+Object.assign(MODS, {
+  precast: col('PP'), capR: cap('PC', null, [['L', 'f_L', 'ft'], ['B', 'f_B', 'ft']]), mat: cap('M', null, [['L', 'f_L', 'ft'], ['B', 'f_B', 'ft']]),
+  capT: cap('TC', r => ({ B: (n0(r.a) + n0(r.b2)) / 2 }), [['L', 'f_L', 'ft'], ['a', 'f_a', 'ft'], ['b2', 'f_b2', 'ft']]),
+  cap3: cap('C3', r => { const s = n0(r.S), A = Math.max(0, Math.sqrt(3) / 4 * (s * s - 3 * n0(r.c) * n0(r.c))); return { L: s, B: s ? A / s : 0 }; }, [['S', 'f_S', 'ft'], ['c', 'f_c', 'ft']]),
+  capP: cap('PG', r => { const n = n0(r.ns), s = n0(r.s); if (n < 3 || !s) return { L: 0, B: 0 }; const A = n * s * s / (4 * Math.tan(Math.PI / n)), L = s / Math.sin(Math.PI / n); return { L, B: A / L }; }, [['ns', 'f_ns', 'nos'], ['s', 'f_s', 'ft']]),
+  scolT: col('SC'), scolC: ccol('SCC'), gbeam: beam('GB', 1), fbeam: beam('FB', 1), rwall: wall('RW'), lift: wall('LC'), ugwr: tank('UG', 1), gslab: slab('GS', 1), septic: tank('ST', 1),
+  tc1: col('C'), tc2: col('C'), tc3: col('C'), tc4: col('C'), cc1: ccol('CC'), cc2: ccol('CC'), cc3: ccol('CC'), cc4: ccol('CC'), beam1: beam('B'), beam2: beam('B'),
+  stairR: stair('RS', 1), stair2: stair('S', 2), stair3: stair('S', 3), slab1: slab('S'), slab2: slab('S'), wall1: wall('W'), wall2: wall('W'), owh: tank('OT'),
+  brick1: brick('BW'), brick2: brick('BW'), lintel: beam('L'), fslab: slab('FS'), plast1: plaster('PL'), plast2: plaster('PL'), paint1: paint('PT'), paint2: paint('PT'),
+  tiles: mk(calcTiles, 'T', 'MTX', [['g_size', '#0f766e', [NM, NOS, ['L', 'f_L', 'ft'], ['B', 'f_B', 'ft'], ['ta', 'f_ta', 'in'], ['tb', 'f_tbw', 'in'], ['bed', 'f_bed', 'in'], ['msp', 'f_msp', ''], RATE]]], 'h_tiles', { ta: 24, tb: 24, bed: 1, msp: 4 },
+    [['area', 'sft', 0], ['tilesN', 'nos', 0], ['cement', 'bag', 1], ['amt', 'tk', 0]], [['area', 'sft', 0], ['tilesN', 'nos', 0], ['cement', 'bag', 1], ['sandT', 'cft', 0]], (Q, S, it) => perItem(calcTiles, 'area', 'sft')(Q, S, it).concat(matCost(Q, S))),
+  door: areaItem('D'), window: areaItem('W'), gate: areaItem('G'), alum: areaItem('AL'),
+  sanit: listItem('SN', [['Commode', 'কমোড'], ['Wash basin', 'বেসিন'], ['Kitchen sink', 'কিচেন সিংক'], ['Shower set', 'শাওয়ার সেট'], ['Bib cock / tap', 'ট্যাপ'], ['uPVC pipe', 'ইউপিভিসি পাইপ', 'ft'], ['Water pump', 'পানির পাম্প']]),
+  elec: listItem('EL', [['Light point', 'লাইট পয়েন্ট'], ['Fan point', 'ফ্যান পয়েন্ট'], ['Socket point', 'সকেট পয়েন্ট'], ['Switch board', 'সুইচ বোর্ড'], ['Cable', 'ক্যাবল', 'ft'], ['Distribution board', 'ডিস্ট্রিবিউশন বোর্ড'], ['Earthing', 'আর্থিং']]),
+  gas: listItem('GS', [['Gas riser pipe', 'গ্যাস রাইজার পাইপ', 'ft'], ['Burner point', 'চুলার পয়েন্ট'], ['Meter / regulator', 'মিটার / রেগুলেটর']]),
+  substn: listItem('SS', [['Sub-station', 'সাব-স্টেশন'], ['Lift', 'লিফট'], ['Generator', 'জেনারেটর']]),
+  labour: listItem('LB', [['Structure work', 'স্ট্রাকচারের কাজ', 'sft'], ['Brick & plaster work', 'গাঁথুনি ও প্লাস্টার', 'sft'], ['Tiles work', 'টাইলসের কাজ', 'sft'], ['Paint work', 'রঙের কাজ', 'sft'], ['Sanitary & electrical', 'স্যানিটারি ও ইলেকট্রিক্যাল', 'sft']])
+});
+function blank(m, n) { return toCur(m, Object.assign({ type: MODS[m].prefix + n, nos: 1 }, MODS[m].def)); }
+const tu = u => I18N['u_' + u] ? t('u_' + u) : esc(u);
+Object.assign(I18N, {
+q_bricks:['Bricks','ইট'], q_area:['Area','ক্ষেত্রফল'], q_bwv:['Brickwork','ইটের গাঁথুনি'], q_lit:['Paint','রং'], q_tilesN:['Tiles','টাইলস'], q_amt:['Amount','টাকা'], u_lit:['litre','লিটার'], u_day:['day','দিন'],
+g_size:['Size','মাপ'], g_size_h:['Sizes from the drawing. "How many" is the number of identical pieces.','ড্রয়িং থেকে মাপ। "কয়টি" মানে একই রকম কয়টি আছে।'],
+g_main:['Main bars','মেইন রড'], g_main_h:['Long bars. Lap / anchorage is the extra length added to every bar. Leave unused boxes empty.','লম্বা রড। ল্যাপ/অ্যাঙ্কারেজ প্রতিটি রডে যোগ হওয়া অতিরিক্ত দৈর্ঘ্য। না লাগলে খালি রাখুন।'],
+g_tie:['Ties / stirrups','টাই / স্টিরাপ (রিং)'], g_tie_h:['The ring bars around the main bars.','মেইন রডের চারপাশের রিং রড।'],
+g_mesh:['Reinforcement','রড'], g_mesh_h:['Bar size and spacing. Layers: 1 for a single mesh, 2 for mesh on both faces.','রডের সাইজ ও দূরত্ব। লেয়ার: এক জালি হলে ১, দুই পাশে জালি হলে ২।'],
+g_cov:['Cover & hook','কভার ও হুক'], g_cov_h:['Clear cover, and the bent length at each bar end (0 if none).','ক্লিয়ার কভার এবং রডের মাথার বাঁকানো অংশ (না থাকলে ০)।'],
+g_stair:['Stair size','সিঁড়ির মাপ'], g_stair_h:['One flight = one straight run of steps. For a round stair use the centre-line length as the going.','এক ফ্লাইট = ধাপের একটি সোজা অংশ। গোল সিঁড়িতে মাঝ বরাবর দৈর্ঘ্য দিন।'],
+g_land:['Landing','ল্যান্ডিং'], g_land_h:['Flat landing slabs between flights.','ফ্লাইটের মাঝের সমতল ল্যান্ডিং।'],
+g_item:['Item','আইটেম'], g_item_h:['Enter the quantity and your own rate. Each chip above is one item.','পরিমাণ ও আপনার রেট দিন। উপরের প্রতিটি চিপ একটি আইটেম।'],
+f_t:['Thickness','পুরুত্ব'], f_H:['Height','উচ্চতা'], f_W:['Width','প্রস্থ'], f_b:['Width (b)','প্রস্থ (b)'], f_dd:['Depth (h)','গভীরতা (h)'], f_Lft:['Length','দৈর্ঘ্য'], f_Dc:['Diameter','ডায়া'],
+f_d1:['Main bar','মেইন রড'], f_n1:['Main bar – how many','মেইন রড – কয়টি'], f_d2:['Second bar size','দ্বিতীয় সাইজের রড'], f_n2:['Second size – how many','দ্বিতীয় সাইজ – কয়টি'], f_lap:['Lap / anchorage per bar','প্রতি রডে ল্যাপ / অ্যাঙ্কারেজ'],
+f_td:['Tie / stirrup bar','টাই / স্টিরাপ রড'], f_ts:['Tie / stirrup spacing c/c','টাই / স্টিরাপ দূরত্ব c/c'], f_thk:['Hook length (each end)','হুকের দৈর্ঘ্য (প্রতি মাথা)'],
+f_topd:['Top bar','উপরের রড'], f_topn:['Top bar – how many','উপরের রড – কয়টি'], f_botd:['Bottom bar','নিচের রড'], f_botn:['Bottom bar – how many','নিচের রড – কয়টি'], f_extd:['Extra bar','এক্সট্রা রড'], f_extn:['Extra bar – how many','এক্সট্রা রড – কয়টি'], f_extl:['Extra bar – length each','এক্সট্রা রড – প্রতিটির দৈর্ঘ্য'],
+f_vd:['Vertical bar','খাড়া রড'], f_vs:['Vertical bar spacing c/c','খাড়া রডের দূরত্ব c/c'], f_hd:['Horizontal bar','আড়াআড়ি রড'], f_hs:['Horizontal bar spacing c/c','আড়াআড়ি রডের দূরত্ব c/c'], f_lay:['Layers','লেয়ার'],
+f_iL:['Inside length','ভেতরের দৈর্ঘ্য'], f_iB:['Inside width','ভেতরের প্রস্থ'], f_iH:['Inside height','ভেতরের উচ্চতা'], f_tw:['Wall thickness','দেয়ালের পুরুত্ব'], f_tb:['Base slab thickness','বেস স্ল্যাবের পুরুত্ব'], f_tt:['Top slab thickness','টপ স্ল্যাবের পুরুত্ব'], f_md:['Mesh bar','জালির রড'], f_ms:['Spacing c/c','দূরত্ব c/c'],
+f_fl:['Number of flights','ফ্লাইট সংখ্যা'], f_sw:['Stair width','সিঁড়ির প্রস্থ'], f_go:['Going of one flight (horizontal)','এক ফ্লাইটের আনুভূমিক দৈর্ঘ্য'], f_fh:['Height of one flight','এক ফ্লাইটের উচ্চতা'], f_waist:['Waist slab thickness','ওয়েস্ট স্ল্যাবের পুরুত্ব'], f_riser:['Riser','রাইজার'], f_tread:['Tread','ট্রেড'],
+f_ll:['Landing length','ল্যান্ডিংয়ের দৈর্ঘ্য'], f_lw:['Landing width','ল্যান্ডিংয়ের প্রস্থ'], f_lnn:['How many landings','ল্যান্ডিং কয়টি'], f_distd:['Distribution bar','ডিস্ট্রিবিউশন রড'], f_dists:['Distribution spacing c/c','ডিস্ট্রিবিউশন দূরত্ব c/c'],
+f_ded:['Openings to deduct (each)','বাদ যাবে (দরজা-জানালা, প্রতিটিতে)'], f_wt:['Wall thickness (5 or 10)','দেয়ালের পুরুত্ব (৫ বা ১০)'], f_msp:['Sand part of mortar (1 : ?)','মসলায় বালির অংশ (১ : ?)'], f_pt:['Plaster thickness','প্লাস্টারের পুরুত্ব'], f_coats:['Coats','কোট'],
+f_rate:['Rate','রেট'], f_qty:['Quantity','পরিমাণ'], f_unit:['Unit','একক'], f_ta:['Tile length','টাইলের দৈর্ঘ্য'], f_tbw:['Tile width','টাইলের প্রস্থ'], f_bed:['Mortar bed thickness','মসলার বেডের পুরুত্ব'],
+f_a:['Width at one end','এক মাথার প্রস্থ'], f_b2:['Width at other end','অন্য মাথার প্রস্থ'], f_S:['Side of triangle','ত্রিভুজের বাহু'], f_c:['Corner cut length','কোনা কাটার দৈর্ঘ্য'], f_ns:['Number of sides','বাহুর সংখ্যা'], f_s:['Length of one side','এক বাহুর দৈর্ঘ্য'],
+r_m1:['Main bars','মেইন রড'], r_m2:['Main bars (2nd size)','মেইন রড (২য় সাইজ)'], r_tie:['Ties','টাই'], r_ring:['Rings','রিং'], r_top:['Top bars','উপরের রড'], r_bot:['Bottom bars','নিচের রড'], r_ext:['Extra bars','এক্সট্রা রড'], r_stir:['Stirrups','স্টিরাপ'], r_v:['Vertical bars','খাড়া রড'], r_h:['Horizontal bars','আড়াআড়ি রড'], r_mesh:['Mesh (both ways, total length)','জালি (দুই দিকে, মোট দৈর্ঘ্য)'], r_dist:['Distribution bars','ডিস্ট্রিবিউশন রড'],
+h_block:['Same method as Footing: concrete = plan area × thickness; bars = (side − 2×cover) ÷ spacing + 1; bar length = side − 2×cover + 2×hook. Odd shapes use their true plan area with an equal-area rectangle for the bars.','ফুটিংয়ের মতোই: কংক্রিট = প্ল্যান ক্ষেত্রফল × পুরুত্ব; রড সংখ্যা = (বাহু − ২×কভার) ÷ দূরত্ব + ১; রডের দৈর্ঘ্য = বাহু − ২×কভার + ২×হুক। অনিয়মিত আকারে প্রকৃত ক্ষেত্রফল ও সমান ক্ষেত্রফলের আয়তক্ষেত্র ধরে রড হিসাব।'],
+h_col:['Concrete = b × h × height. Main bar length = height + lap. Ties = height ÷ spacing + 1; tie length = 2 × ((b − 2×cover) + (h − 2×cover)) + 2 × hook. Formwork = 2 × (b + h) × height.','কংক্রিট = b × h × উচ্চতা। মেইন রডের দৈর্ঘ্য = উচ্চতা + ল্যাপ। টাই = উচ্চতা ÷ দূরত্ব + ১; টাইয়ের দৈর্ঘ্য = ২ × ((b − ২×কভার) + (h − ২×কভার)) + ২ × হুক। ফর্মওয়ার্ক = ২ × (b + h) × উচ্চতা।'],
+h_ccol:['Concrete = π/4 × D² × height. Ring length = π × (D − 2×cover) + 2 × hook; rings = height ÷ spacing + 1. Formwork = π × D × height.','কংক্রিট = π/৪ × D² × উচ্চতা। রিংয়ের দৈর্ঘ্য = π × (D − ২×কভার) + ২ × হুক; রিং = উচ্চতা ÷ দূরত্ব + ১। ফর্মওয়ার্ক = π × D × উচ্চতা।'],
+h_beam:['Concrete = b × h × length. Bar length = length + lap. Stirrups = length ÷ spacing + 1; stirrup length = 2 × ((b − 2×cover) + (h − 2×cover)) + 2 × hook. Formwork = bottom + two sides (sides only for grade and foundation beams).','কংক্রিট = b × h × দৈর্ঘ্য। রডের দৈর্ঘ্য = দৈর্ঘ্য + ল্যাপ। স্টিরাপ = দৈর্ঘ্য ÷ দূরত্ব + ১; স্টিরাপের দৈর্ঘ্য = ২ × ((b − ২×কভার) + (h − ২×কভার)) + ২ × হুক। ফর্মওয়ার্ক = তলা + দুই পাশ (গ্রেড ও ফাউন্ডেশন বিমে শুধু পাশ)।'],
+h_slab:['Concrete = L × B × thickness. Bars each way = (other side − 2×cover) ÷ spacing + 1, length = side − 2×cover + 2×hook. Formwork = underside area + edges (edges only for a ground slab).','কংক্রিট = L × B × পুরুত্ব। প্রতি দিকে রড = (অন্য বাহু − ২×কভার) ÷ দূরত্ব + ১, দৈর্ঘ্য = বাহু − ২×কভার + ২×হুক। ফর্মওয়ার্ক = নিচের ক্ষেত্রফল + কিনারা (গ্রাউন্ড স্ল্যাবে শুধু কিনারা)।'],
+h_wall:['Concrete = length × height × thickness. Vertical bars = length ÷ spacing + 1, each height + lap. Horizontal bars = height ÷ spacing + 1, each length + lap. Both × layers. Formwork = 2 faces.','কংক্রিট = দৈর্ঘ্য × উচ্চতা × পুরুত্ব। খাড়া রড = দৈর্ঘ্য ÷ দূরত্ব + ১, প্রতিটি উচ্চতা + ল্যাপ। আড়াআড়ি রড = উচ্চতা ÷ দূরত্ব + ১, প্রতিটি দৈর্ঘ্য + ল্যাপ। দুটোই × লেয়ার। ফর্মওয়ার্ক = দুই পাশ।'],
+h_tank:['Concrete = base slab + four walls + top slab. Rod = surface area × layers × 24 ÷ spacing (bars both ways). Excavation = outside size × full depth (underground tanks only).','কংক্রিট = বেস স্ল্যাব + চার দেয়াল + টপ স্ল্যাব। রড = পৃষ্ঠের ক্ষেত্রফল × লেয়ার × ২৪ ÷ দূরত্ব (দুই দিকে)। মাটি কাটা = বাইরের মাপ × পুরো গভীরতা (শুধু মাটির নিচের ট্যাংকে)।'],
+h_stair:['Sloped length = √(going² + height²). Concrete = (sloped area + landings) × waist + steps (½ × riser × tread × width each). Rod = area × 12 ÷ spacing for main and distribution bars.','ঢালু দৈর্ঘ্য = √(আনুভূমিক² + উচ্চতা²)। কংক্রিট = (ঢালু ক্ষেত্রফল + ল্যান্ডিং) × ওয়েস্ট + ধাপ (প্রতিটি ½ × রাইজার × ট্রেড × প্রস্থ)। রড = ক্ষেত্রফল × ১২ ÷ দূরত্ব।'],
+h_brick:['Brickwork = (length × height − openings) × thickness. Bricks = volume × bricks per cft. Dry mortar = volume × mortar share × dry factor, split 1 : sand part; cement ÷ bag volume.','গাঁথুনি = (দৈর্ঘ্য × উচ্চতা − ফাঁকা) × পুরুত্ব। ইট = আয়তন × প্রতি সিএফটিতে ইট। শুকনো মসলা = আয়তন × মসলার অংশ × ড্রাই ফ্যাক্টর, ১ : বালি ভাগে; সিমেন্ট ÷ ব্যাগের আয়তন।'],
+h_plast:['Area = length × height − openings. Dry mortar = area × thickness × dry factor, split 1 : sand part.','ক্ষেত্রফল = দৈর্ঘ্য × উচ্চতা − ফাঁকা। শুকনো মসলা = ক্ষেত্রফল × পুরুত্ব × ড্রাই ফ্যাক্টর, ১ : বালি ভাগে।'],
+h_paint:['Area = length × height − openings. Paint = area × coats ÷ coverage. Amount = area × your rate per sft.','ক্ষেত্রফল = দৈর্ঘ্য × উচ্চতা − ফাঁকা। রং = ক্ষেত্রফল × কোট ÷ কভারেজ। টাকা = ক্ষেত্রফল × প্রতি এসএফটি রেট।'],
+h_tiles:['Tiles = area ÷ tile size + wastage. Mortar bed = area × bed thickness × dry factor, split 1 : sand part. Tile amount = area × your rate per sft.','টাইলস = ক্ষেত্রফল ÷ টাইলের মাপ + ওয়েস্টেজ। মসলার বেড = ক্ষেত্রফল × পুরুত্ব × ড্রাই ফ্যাক্টর। টাইলের টাকা = ক্ষেত্রফল × প্রতি এসএফটি রেট।'],
+h_area:['Area = width × height × how many. Amount = area × your rate per sft.','ক্ষেত্রফল = প্রস্থ × উচ্চতা × কয়টি। টাকা = ক্ষেত্রফল × প্রতি এসএফটি রেট।'], h_list:['Amount = quantity × your rate.','টাকা = পরিমাণ × আপনার রেট।'],
+t_mshare:['Mortar share of brickwork','গাঁথুনিতে মসলার অংশ'], t_bpw:['Bricks per cft of brickwork','প্রতি সিএফটি গাঁথুনিতে ইট'], t_msp:['Brickwork mortar – sand part','গাঁথুনির মসলা – বালির অংশ'], t_cov:['Paint coverage (sft per litre per coat)','রঙের কভারেজ (প্রতি লিটারে এসএফটি, এক কোট)'], t_tw:['Tile wastage (%)','টাইলসের ওয়েস্টেজ (%)'],
+u_m:['m','মিটার'], u_sqm:['m²','বর্গমিটার'], u_cum:['m³','ঘনমিটার'], u_tksft:['Tk/sft','টাকা/এসএফটি'], u_tksqm:['Tk/m²','টাকা/বর্গমিটার'], f_wt:['Wall thickness','দেয়ালের পুরুত্ব'],
+units:['Units','একক'], un_ft:['Feet & inch','ফুট ও ইঞ্চি'], un_m:['Metre & mm','মিটার ও মিমি'], pname:['Project name','প্রজেক্টের নাম'], pdef:['Project','প্রজেক্ট'], newp:['+ New project','+ নতুন প্রজেক্ট'], delp:['Delete this project','এই প্রজেক্ট মুছুন'], delp2:['Click again to delete','মুছতে আবার চাপুন'], switchp:['Open another project','অন্য প্রজেক্ট খুলুন'],
+date:['Date','তারিখ'], bytype:['Details by type','টাইপ অনুযায়ী বিস্তারিত'], c_type:['Type','টাইপ'], c_desc:['Description (inputs)','বিবরণ (ইনপুট)'], c_out:['Results','ফলাফল'], boq:['Bill of quantities','বিল অব কোয়ান্টিটিজ'], c_no:['S.No','ক্রমিক'], c_unit:['Unit','একক'],
+norate:['Rate missing – not in total','রেট নেই – মোটে ধরা হয়নি'], savepdf:['Print / save as PDF','প্রিন্ট / পিডিএফ সেভ'], hero_t:['From drawing to bill of quantities','ড্রয়িং থেকে বিল অব কোয়ান্টিটিজ'], hero_s:['Enter the sizes from your drawing, one part of the building at a time. The estimator works out concrete, rod, bricks and cost, then adds every part into one final estimate you can print.','ড্রয়িং থেকে মাপ বসান, ভবনের একটি করে অংশ। এস্টিমেটর কংক্রিট, রড, ইট ও খরচ বের করে, তারপর সব অংশ মিলিয়ে একটি ফাইনাল এস্টিমেট তৈরি করে যা প্রিন্ট করা যায়।'],
+hero_b1:['Choose a section','সেকশন বেছে নিন'], hero_b2:['Open final estimate','ফাইনাল এস্টিমেট খুলুন'], hero_alt:['Section drawing of a building under construction: foundation, frame and finished floors','নির্মাণাধীন ভবনের সেকশন ড্রয়িং: ফাউন্ডেশন, ফ্রেম ও ফিনিশিং'], secs:['sections','টি সেকশন'],
+est_total:['Estimate total','এস্টিমেটের মোট'], search:['Search sections, e.g. beam or tiles','সেকশন খুঁজুন, যেমন বিম বা টাইলস'], filled:['sections have values','টি সেকশনে মান আছে'], nomatch:['No section matches that search.','এই নামে কোনো সেকশন পাওয়া যায়নি।'],
+home_t:['Sections','সেকশন'], home_h:['Open a section, enter its values, and tick the ones to count in the final estimate.','একটি সেকশন খুলে মান বসান, আর ফাইনাল এস্টিমেটে ধরতে চাইলে টিক দিন।'],
+mnote:['The method below is written for feet and inches; your metric values are converted before calculating, and the numbers in this list are in ft / in / cft.','নিচের পদ্ধতি ফুট-ইঞ্চিতে লেখা; আপনার মেট্রিক মান হিসাবের আগে রূপান্তর করা হয়, এবং এই তালিকার সংখ্যাগুলো ফুট / ইঞ্চি / সিএফটিতে।']
+});
+const SET = [ // key, default, setting groups (a section shows a setting when its 'sg' shares a letter), kind
+  ['rc', 1, 'RP'], ['rs', 1.5, 'RP'], ['ra', 3, 'RP'], ['bag', 1.25, 'RPM'], ['dry', 1.5, 'RM'], ['pdry', 1.5125, 'P'], ['agg', 'stone', 'R', 'sel'], ['cc1', 1, 'G'], ['cc2', 3, 'G'], ['cc3', 6, 'G'],
+  ['comp', 1.3, 'G'], ['bpc', 9.5, 'R'], ['fm', 50, 'R'], ['bent', 0.45, 'P'], ['stock', 40, 'P'], ['mshare', 0.22, 'B'], ['bpw', 11.52, 'B'], ['msp', 5, 'B'], ['cov', 100, 'C'], ['tw', 5, 'T'], ['waste', 0, 'RPMX'],
+  ['pCem', 580, 'RPM'], ['pRod', 91, 'RP'], ['pSandA', 70, 'RP'], ['pSandB', 30, 'RM'], ['pStone', 210, 'RP'], ['pBrick', 15, 'RB'], ['pEarth', 0, 'G'], ['pFill', 25, 'G'], ['pSoling', 0, 'G'], ['pForm', 0, 'R'], ['pBent', 0, 'P'],
+  ['wEarth', 6, 'W'], ['wFill', 36, 'W'], ['wSoling', 59.1, 'W'], ['wRod', 118000, 'W'], ['wForm', 54, 'W'], ['wConc', 460, 'W'], ['wPlace', 18.7, 'W']];
+const DIAS = ['', 8, 10, 12, 16, 20, 22, 25, 28, 32];
+
+/* ---------- UNITS: calculations always run in ft / inch; in metric mode typed values are converted on the way in and results on the way out ---------- */
+const UF = { ft: 0.3048, in: 25.4, sft: 0.092903, cft: 0.0283168, tksft: 10.7639 };      // imperial × factor = metric
+const UL = { ft: 'm', in: 'mm', sft: 'sqm', cft: 'cum', tksft: 'tksqm' }, OD = { ft: 2, sft: 1, cft: 2 };
+const SETU = { pEarth: '/cft', pFill: '/cft', pSandA: '/cft', pSandB: '/cft', pStone: '/cft', wEarth: '/cft', wFill: '/cft', wConc: '/cft', wPlace: '/cft', bpc: '/cft', bpw: '/cft', pSoling: '/sft', pForm: '/sft', wSoling: '/sft', wForm: '/sft', bent: '/ft', stock: 'ft', bag: 'cft', cov: 'sft' };
+const MET = () => st.unit === 'm';
+const rnd = (v, d) => parseFloat(v.toFixed(d));
+const ul = u => I18N['u_' + u] ? t('u_' + (MET() && UL[u] ? UL[u] : u)) : esc(u);
+function cv(m, r, toMetric, exact) { // convert one type's typed values between the two unit systems
+  const o = Object.assign({}, r);
+  MODS[m].groups.forEach(g => g[2].forEach(([k, , u]) => { const F = UF[u], v = parseFloat(o[k]); if (!F || !isFinite(v)) return;
+    const x = toMetric ? v * F : v / F; o[k] = exact ? x : rnd(x, toMetric ? (u === 'in' ? 1 : u === 'tksft' ? 2 : 4) : (u === 'ft' ? 3 : 2)); }));
+  return o;
+}
+function imp(m, r) { if (!MET() || r._i) return r; const o = cv(m, r, false, 1); o._i = 1; return o; }
+function toCur(m, r) { return MET() ? cv(m, r, true) : r; }
+const fq = (v, u, d) => { const c = MET() && OD[u]; return f(c ? v * UF[u] : v, c ? Math.max(d, OD[u]) : d) + ' ' + ul(u); };
+const sfac = k => { const u = SETU[k]; return !MET() || !u ? 1 : u[0] === '/' ? 1 / UF[u.slice(1)] : UF[u]; };
+const ml = s => !MET() ? s : s.replace(/cft/g, 'm³').replace(/sft/g, 'm²').replace(/\(ft\)/g, '(m)').replace(/per ft/g, 'per m').replace(/এসএফটি/g, 'বর্গমিটার').replace(/সিএফটি/g, 'ঘনমিটার').replace(/\(ফুট\)/g, '(মিটার)').replace(/ফুটে/g, 'মিটারে');
+Object.keys(MODS).forEach(id => { const c = MODS[id].calc; MODS[id].calc = (r, S) => c(imp(id, r), S); });
+
+/* ---------- STATE: several projects, each with its own values, units and rates ---------- */
+const KEY = 'building-estimator-v5';
+let DB = { cur: '', projects: {} }, st, delArm = false;
+const save = () => { try { DB.lang = lang; localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const f = (v, d = 1) => v ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function newProject(from) {
+  const id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4);
+  DB.projects[id] = { name: t('pdef') + ' ' + (Object.keys(DB.projects).length + 1), unit: from ? from.unit : 'ft', view: 'home', mod: 'footing', items: {}, act: {}, exc: {}, S: from ? Object.assign({}, from.S) : {} };
+  return id;
+}
+function openProject(id) {
+  DB.cur = id; st = DB.projects[id]; st.view = 'home'; if (!MODS[st.mod]) st.mod = 'footing';
+  SET.forEach(([k, d]) => { if (st.S[k] === undefined) st.S[k] = d; });
+  Object.keys(MODS).forEach(m => { if (!(st.items[m] || []).length) st.items[m] = MODS[m].preset ? MODS[m].preset.map(p => toCur(m, Object.assign({}, MODS[m].def, { type: p[lang === 'bn' ? 1 : 0], unit: p[2] || 'nos' }))) : [blank(m, 1)];
+    if (!st.items[m][st.act[m]]) st.act[m] = 0; });
+}
+function setUnit(u) { if (u === st.unit) return; Object.keys(MODS).forEach(m => st.items[m] = st.items[m].map(r => cv(m, r, u === 'm'))); st.unit = u; drawStatic(); }
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.projects && s.projects[s.cur]) { DB = s; if (LANGS.some(l => l[0] === s.lang)) lang = s.lang; } } catch (e) {}
+openProject(DB.projects[DB.cur] ? DB.cur : newProject());
+const M = () => MODS[st.mod], list = () => st.items[st.mod], cur = () => list()[st.act[st.mod]];
+const hasData = (id, r) => { const q = MODS[id].calc(r, st.S).q; return q.rcc > 0 || q.ok > 0; };
+
+/* ---------- RENDER ---------- */
+function drawStatic() {
+  document.documentElement.lang = lang; document.title = 'Estimo — ' + t('tag');
+  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+  $('langs').innerHTML = LANGS.map(([c, n]) => `<button data-lang="${c}" class="${c === lang ? 'on' : ''}">${n}</button>`).join('');
+  $('nav').innerHTML = ['home', 'final'].map(v => `<button data-view="${v}" class="${st.view === v ? 'on' : ''}">${t(v)}</button>`).join('');
+  ['Home', 'Final', 'Mod'].forEach(v => $('v' + v).hidden = st.view !== v.toLowerCase()); $('hero').hidden = st.view !== 'home';
+  if (st.view === 'home') { save(); return drawHome(); }
+  if (st.view === 'final') { save(); return drawFinal(); }
+  $('bBack').textContent = '← ' + t('back'); $('modT').textContent = cname(st.mod); $('cInc').checked = !st.exc[st.mod]; $('bSample').hidden = !M().sample;
+  $('chips').innerHTML = list().map((r, i) => `<button class="chip ${i === st.act[st.mod] ? 'on' : ''}" data-i="${i}">${esc(r.type || '—')}</button>`).join('') + `<button class="chip" id="bAdd">${t('add')}</button>`;
+  const r = cur();
+  $('form').innerHTML = M().groups.map(([title, color, fields, hint], gi) => `<section class="card grp" style="--g:${color}"><h2><span class="num">${gi + 1}</span>${t(title)}</h2><p class="sub">${t(hint || title + '_h')}</p><div class="fields">` +
+    fields.map(([k, label, unit, kind]) => kind === 'c' ? `<label class="f chk"><input type="checkbox" data-k="${k}" ${r[k] ? 'checked' : ''}> ${t(label)}</label>` :
+      `<label class="f">${t(label)}<span class="in">` + (kind === 'd' ? `<select data-k="${k}">${DIAS.map(d => `<option value="${d}" ${String(r[k] ?? '') === String(d) ? 'selected' : ''}>${d || '—'}</option>`).join('')}</select>` :
+        `<input data-k="${k}" ${kind === 't' ? '' : 'inputmode="decimal"'} value="${esc(r[k])}">`) + (unit ? `<span>${ul(unit)}</span>` : '') + `</span></label>`).join('') + '</div></section>').join('');
+  $('set').innerHTML = SET.filter(s => [...s[2]].some(c => (M().sg || '').includes(c))).map(([k, , , kind]) => `<label class="f">${ml(t('t_' + k))}<span class="in">` + (kind === 'sel' ?
+    `<select data-s="${k}">${['stone', 'brick'].map(o => `<option value="${o}" ${st.S[k] === o ? 'selected' : ''}>${t('o_' + o)}</option>`).join('')}</select>` : `<input data-s="${k}" inputmode="decimal" value="${rnd(st.S[k] * sfac(k), st.S[k] * sfac(k) >= 10 ? 2 : 4)}">`) + '</span></label>').join('');
+  drawOut();
+}
+const tbl = (head, rows, foot, cls) => `<div class="scroll"><table class="${cls || ''}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>${foot ? `<tfoot><tr>${foot.map(c => `<td>${c}</td>`).join('')}</tr></tfoot>` : ''}</table></div>`;
+const cname = id => { for (const c of CAT) for (const it of c[2]) if (it[0] === id) return it[1 + LANGS.findIndex(l => l[0] === lang)] || it[1]; return id; };
+const costSum = lines => lines.reduce((s, l) => s + (l[1] > 0 && l[3] > 0 ? l[1] * (1 + st.S.waste / 100) * l[3] : 0), 0);
+const impList = id => st.items[id].map(r => imp(id, r));
+function totals(id) { // everything one section adds to the project
+  const m = MODS[id], Q = {}, by = {};
+  st.items[id].forEach(x => { const a = m.calc(x, st.S); Object.keys(a.q).forEach(k => Q[k] = (Q[k] || 0) + a.q[k]); a.rods.forEach(r => { if (r.kg) by[r.d] = (by[r.d] || 0) + r.kg; }); });
+  const n = st.items[id].filter(x => hasData(id, x)).length;
+  return { Q, by, n, cost: n ? costSum(m.cost(Q, st.S, impList(id))) : 0, pwd: n && m.pwd ? costSum(m.pwd(Q, st.S)) : 0 };
+}
+function boq(title, lines, code) { // bill of quantities: a line with no rate is listed but flagged and left out of the total
+  const w = 1 + st.S.waste / 100; let tot = 0;
+  const rows = lines.filter(l => l[1] > 0).map((l, i) => { const c = MET() && !l[4] && OD[l[2]], qty = l[1] * w, amt = qty * l[3]; if (l[3] > 0) tot += amt;
+    return [(code || '') + (i + 1), esc(t(l[0])), l[4] ? esc(l[2]) : ul(l[2]), f(c ? qty * UF[l[2]] : qty, l[2] === 'ton' ? 3 : c ? 2 : 1), l[3] > 0 ? f(c ? l[3] / UF[l[2]] : l[3], 2) : '–', l[3] > 0 ? f(amt, 0) : `<span class="warn">${t('norate')}</span>`]; });
+  return `<h3>${title}</h3>` + tbl([t('c_no'), t('c_item'), t('c_unit'), t('c_qty'), t('c_rate'), t('c_amt')], rows, ['', t('total'), '', '', '', f(tot, 0) + ' ' + t('u_tk')], 'boq');
+}
+let qtxt = '';
+function applyFilter() { // hide sections that do not match the search box
+  const q = qtxt.trim().toLowerCase(); let shown = 0;
+  document.querySelectorAll('#vHome .mt').forEach(e => { const ok = !q || e.dataset.name.includes(q); e.hidden = !ok; if (ok) shown++; });
+  document.querySelectorAll('#vHome .home .card').forEach(c => c.hidden = !c.querySelector('.mt:not([hidden])'));
+  const nm = $('nomatch'); if (nm) nm.hidden = shown > 0;
+}
+function drawHome() {
+  let grand = 0, filled = 0, total = 0; const ps = Object.keys(DB.projects);
+  const cols = CAT.map(([k, color, items]) => { let n = 0; const rows = items.map(it => {
+    const T = totals(it[0]), on = !st.exc[it[0]]; total++; if (T.n) { filled++; n++; if (on) grand += T.cost; }
+    return `<div class="mt ${T.n ? 'has' : ''}" data-name="${esc((it[1] + ' ' + it[2]).toLowerCase())}"><input type="checkbox" data-inc="${it[0]}" ${on ? 'checked' : ''} title="${t('inc')}" aria-label="${t('inc')}"><button data-open="${it[0]}">${cname(it[0])}${T.n ? `<small>${T.n} ${t('types')}, ${f(T.cost, 0)} ${t('u_tk')}</small>` : ''}</button><span class="go" aria-hidden="true">›</span></div>`; }).join('');
+    return `<section class="card" id="cat-${k}" style="--g:${color}"><h2 class="ct">${t('cat_' + k)}<small>${n} / ${items.length}</small></h2><div class="mlist">${rows}</div></section>`; }).join('');
+  $('vHome').innerHTML = `<div class="tb">
+      <div><label class="lab" for="pname">${t('pname')}</label><input id="pname" value="${esc(st.name)}"></div>
+      ${ps.length > 1 ? `<div><label class="lab" for="selProj">${t('switchp')}</label><select id="selProj">${ps.map(id => `<option value="${id}" ${id === DB.cur ? 'selected' : ''}>${esc(DB.projects[id].name)}</option>`).join('')}</select></div>` : ''}
+      <div><span class="lab">${t('units')}</span><div class="seg"><button data-unit="ft" class="${MET() ? '' : 'on'}">${t('un_ft')}</button><button data-unit="m" class="${MET() ? 'on' : ''}">${t('un_m')}</button></div></div>
+      <div class="tot"><span class="lab">${t('est_total')}</span><div class="big">${grand ? f(grand, 0) + ' ' + t('u_tk') : '–'}</div></div>
+      <div class="acts"><button class="p" id="bNew">${t('newp')}</button><button id="bDelP" class="${delArm ? 'danger' : ''}">${t(delArm ? 'delp2' : 'delp')}</button></div></div>
+    <div class="shead" id="sections" style="scroll-margin-top:72px"><div style="flex:1 1 260px"><h2>${t('home_t')}</h2><p class="sub" style="margin:2px 0 0">${filled} / ${total} ${t('filled')}. ${t('home_h')}</p></div>
+      <input class="search" id="q" type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(qtxt)}"></div>
+    <p class="empty" id="nomatch" hidden>${t('nomatch')}</p><div class="home">${cols}</div>`;
+  CAT.forEach(([k, , items]) => { const e = document.querySelector(`[data-cnt=${k}]`); if (e) e.textContent = items.length + ' ' + t('secs'); });
+  applyFilter();
+}
+function describe(id, r) { // the inputs of one type, written out for the final document
+  return MODS[id].groups.map(([title, , fields]) => { const parts = fields.filter(([k, , , kind]) => k !== 'type' && (kind === 'c' ? r[k] : String(r[k] ?? '') !== ''))
+    .map(([k, label, unit, kind]) => kind === 'c' ? t(label) : `${t(label)}: ${esc(r[k])}${unit ? ' ' + ul(unit) : ''}`); return parts.length ? `<div><b>${t(title)}:</b> ${parts.join(' · ')}</div>` : ''; }).join('');
+}
+function outputs(id, r) {
+  const m = MODS[id], o = m.calc(r, st.S), q = o.q;
+  return m.qty.filter(([k]) => q[k] > 0).map(([k, u, d]) => `<div>${t('q_' + k)}: <b>${fq(q[k], u, d)}</b></div>`).join('') +
+    o.rods.filter(x => x.kg > 0).map(x => `<div>${t(x.k)} (${x.d} ${t('u_mm')}): <b>${f(x.kg)} ${t('u_kg')}</b></div>`).join('') + (q.steel > 0 ? `<div>${t('q_steel')}: <b>${f(q.steel)} ${t('u_kg')}</b></div>` : '');
+}
+function drawFinal() {
+  const ids = Object.keys(MODS).filter(id => !st.exc[id]).map(id => [id, totals(id)]).filter(x => x[1].n), MAT = [['cement', 'bag', 1], ['sandT', 'cft', 0], ['stone', 'cft', 0], ['bricks', 'nos', 0], ['steel', 'kg', 1]], Q = {}, by = {};
+  let cost = 0, pwd = 0;
+  ids.forEach(([, T]) => { cost += T.cost; pwd += T.pwd; MAT.forEach(([k]) => Q[k] = (Q[k] || 0) + (T.Q[k] || 0)); Object.keys(T.by).forEach(d => by[d] = (by[d] || 0) + T.by[d]); });
+  const ds = Object.keys(by).map(Number).sort((a, b) => a - b);
+  $('vFinal').innerHTML = `<section class="card"><div class="chips"><h2 style="flex:1;font-size:19px">${t('final')} — ${esc(st.name)}</h2><button class="p noprint" data-print="1">${t('savepdf')}</button></div>
+    <p class="sub">${t('date')}: ${new Date().toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB')} · ${t('units')}: ${t(MET() ? 'un_m' : 'un_ft')}</p>` + (!ids.length ? `<p class="empty">${t('none')}</p></section>` :
+    `<div class="tiles"><div class="tile"><b>${f(cost, 0)} <small>${t('u_tk')}</small></b><span>${t('cost')}</span></div>${pwd ? `<div class="tile"><b>${f(pwd, 0)} <small>${t('u_tk')}</small></b><span>${t('pwd')}</span></div>` : ''}<div class="tile"><b>${f(Q.steel / 1000, 2)} <small>${t('u_ton')}</small></b><span>${t('q_steel')}</span></div><div class="tile"><b>${f(Q.cement, 0)} <small>${t('u_bag')}</small></b><span>${t('q_cement')}</span></div></div>
+     <h3>${t('bysec')}</h3>` + tbl([t('c_sec'), t('types'), t('cost'), t('pwd')], ids.map(([id, T], i) => [(i + 1) + '. ' + cname(id), T.n, f(T.cost, 0), f(T.pwd, 0)]), [t('grand'), '', f(cost, 0) + ' ' + t('u_tk'), f(pwd, 0)]) +
+    `<h3>${t('mat')}</h3>` + tbl([t('c_item'), t('c_qty')], MAT.filter(([k]) => Q[k] > 0).map(([k, u, d]) => [t('q_' + k), fq(Q[k], u, d)])) +
+    (ds.length ? `<h3>${t('bydia')}</h3>` + tbl([t('c_dia'), t('c_kg')], ds.map(d => [d + ' ' + t('u_mm'), f(by[d]) + ' ' + t('u_kg')]), [t('total'), f(Q.steel) + ' ' + t('u_kg')]) : '') + '</section>' +
+    ids.map(([id, T], i) => `<section class="card"><div class="chips"><h2 style="flex:1">${i + 1}. ${cname(id)}</h2><button class="noprint" data-open="${id}">${t('detail')} ›</button></div>
+      <h3>${t('bytype')}</h3>` + tbl([t('c_type'), t('c_desc'), t('c_out')], st.items[id].filter(r => hasData(id, r)).map(r => [`<b>${esc(r.type || '—')}</b>`, describe(id, r), outputs(id, r)]), null, 'doc') +
+      boq(t('boq') + ' — ' + t('cost'), MODS[id].cost(T.Q, st.S, impList(id)), (i + 1) + '.') + (MODS[id].pwd ? boq(t('boq') + ' — ' + t('pwd'), MODS[id].pwd(T.Q, st.S), (i + 1) + '.P') : '') + '</section>').join(''));
+}
+function drawOut() {
+  const m = M(), r = cur(), S = st.S, o = m.calc(r, S), q = o.q;
+  $('resT').textContent = t('res') + ' ' + (r.type || '—');
+  const rods = o.rods.filter(x => x.kg > 0), dia = m.diagram ? m.diagram(r) : '';
+  $('res').innerHTML = !(q.rcc || q.ok) ? `<p class="empty">${t('empty')}</p>` :
+    `<div class="dia">${MET() ? dia.replace(/′/g, ' m').replace(/″/g, ' mm') : dia}<div class="tiles" style="flex:1 1 240px">${m.tiles.map(([k, u, d]) => `<div class="tile"><b>${fq(q[k], u, d)}</b><span>${t('q_' + k)}</span></div>`).join('')}</div></div>
+     ` + (!rods.length ? '' : `<h3>${t('rods')}</h3>` + tbl([t('c_item'), t('c_dia'), t('c_bars'), t('c_len'), t('c_kg')], rods.map(x => [t(x.k), x.d + ' ' + t('u_mm'), f(x.n, 2), fq(x.len, 'ft', 2), f(x.kg) + ' ' + t('u_kg')]), [t('total'), '', '', '', f(q.steel) + ' ' + t('u_kg')])) +
+    `<h3>${t('qty')}</h3>` + tbl([t('c_item'), t('c_qty')], m.qty.filter(([k]) => q[k] > 0).map(([k, u, d]) => [t('q_' + k), fq(q[k], u, d)])) +
+    `<details style="margin-top:12px"><summary>${t('how')}</summary>${MET() ? `<p class="sub">${t('mnote')}</p>` : ''}<ol class="steps">${(m.steps ? m.steps(imp(st.mod, r), o, S) : (m.how || []).map(t)).map(s => `<li>${s}</li>`).join('')}</ol></details>`;
+  const T = totals(st.mod), Q = T.Q, ds = Object.keys(T.by).map(Number).sort((a, b) => a - b);
+  $('proj').innerHTML = !T.n ? `<p class="empty">${t('empty')}</p>` :
+    `<h3>${t('qty')}</h3>` + tbl([t('c_item'), t('c_qty')], m.qty.filter(([k]) => Q[k] > 0).map(([k, u, d]) => [t('q_' + k), fq(Q[k], u, d)])) +
+    (ds.length ? `<h3>${t('bydia')}</h3>` + tbl([t('c_dia'), t('c_kg')], ds.map(d => [d + ' ' + t('u_mm'), f(T.by[d]) + ' ' + t('u_kg')]), [t('total'), f(Q.steel) + ' ' + t('u_kg') + ' (' + f(Q.steel / 1000, 2) + ' ' + t('u_ton') + ')']) : '') +
+    boq(t('cost'), m.cost(Q, S, impList(st.mod))) + (m.pwd ? boq(t('pwd'), m.pwd(Q, S)) : '');
+  save();
+}
+
+/* ---------- EVENTS ---------- */
+$('form').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; cur()[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  if (k === 'type') document.querySelector('.chip.on').textContent = e.target.value || '—'; drawOut(); });
+$('set').addEventListener('input', e => { const k = e.target.dataset.s; if (k) { st.S[k] = e.target.tagName === 'SELECT' ? e.target.value : n0(e.target.value) / sfac(k); drawOut(); } });
+const go = (view, mod) => { st.view = view; if (mod) st.mod = mod; delArm = false; drawStatic(); scrollTo(0, 0); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-view],[data-open],[data-unit],[data-print],[data-scroll],#bNew,#bDelP'); if (!b) return;
+  if (b.dataset.scroll) { const el = $(b.dataset.scroll); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (b.dataset.open) go('mod', b.dataset.open); else if (b.dataset.view) go(b.dataset.view); else if (b.dataset.unit) setUnit(b.dataset.unit); else if (b.dataset.print) window.print();
+  else if (b.id === 'bNew') { save(); openProject(newProject(st)); go('home'); }
+  else if (!delArm) { delArm = true; drawStatic(); }
+  else { delete DB.projects[DB.cur]; const left = Object.keys(DB.projects); openProject(left.length ? left[left.length - 1] : newProject()); go('home'); }
+});
+document.addEventListener('change', e => { const id = e.target.dataset.inc; if (id) { st.exc[id] = !e.target.checked; drawStatic(); } else if (e.target.id === 'selProj') { openProject(e.target.value); go('home'); } });
+document.addEventListener('input', e => { if (e.target.id === 'pname') { st.name = e.target.value; save(); } else if (e.target.id === 'q') { qtxt = e.target.value; applyFilter(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('.hot')) e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+/* Hero background: put hero.mp4 (short muted loop) or hero.jpg beside this file and it is used automatically; with neither, the drawing stands alone. */
+(() => { const v = $('heroVid'), h = $('hero'); document.querySelectorAll('.hero-art .s').forEach(e => e.setAttribute('pathLength', 1));
+  v.addEventListener('loadeddata', () => h.classList.add('media'));
+  v.addEventListener('error', () => { v.remove(); const im = new Image(); im.onload = () => { h.style.setProperty('--photo', 'url(hero.jpg)'); h.classList.add('media'); }; im.src = 'hero.jpg'; });
+  v.src = 'hero.mp4'; })();
+$('bBack').onclick = () => go('home');
+$('cInc').onchange = e => { st.exc[st.mod] = !e.target.checked; save(); };
+$('langs').onclick = e => { const l = e.target.dataset.lang; if (l) { lang = l; drawStatic(); } };
+$('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'bAdd') { list().push(blank(st.mod, list().length + 1)); st.act[st.mod] = list().length - 1; } else st.act[st.mod] = +b.dataset.i; drawStatic(); };
+$('bDup').onclick = () => { list().push(Object.assign({}, cur(), { type: (cur().type || '') + '-2' })); st.act[st.mod] = list().length - 1; drawStatic(); };
+$('bDel').onclick = () => { list().splice(st.act[st.mod], 1); if (!list().length) list().push(blank(st.mod, 1)); st.act[st.mod] = Math.max(0, st.act[st.mod] - 1); drawStatic(); };
+$('bSample').onclick = () => { list()[st.act[st.mod]] = toCur(st.mod, Object.assign({}, M().sample)); drawStatic(); };
+$('bPrint').onclick = () => window.print();
+drawStatic();
+</script>
+</body>
+</html>
